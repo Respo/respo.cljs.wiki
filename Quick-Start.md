@@ -123,7 +123,7 @@ To handle a global action, call `dispatch` function with an action type and a pa
 
 ```clojure
 (defn handle-remove [props state]
-  (fn [event dispatch mutate]
+  (fn [event dispatch]
     (dispatch :remove (:id (:task props)))))
 
 (div
@@ -156,7 +156,7 @@ Reusing components is easy, they are like just functions that returns components
        :attrs {:inner-text (:time state)}})))
 ```
 
-We may introduce [Clojrue Spec](http://clojure.org/guides/spec) in the future to validate component paramaters.
+We may introduce [Clojure Spec](http://clojure.org/guides/spec) in the future to validate component paramaters.
 
 ### Compile and run
 
