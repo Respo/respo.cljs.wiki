@@ -27,7 +27,7 @@ A component is created by calling `create-comp` function with a name and a rende
     {:width w, :display "inline-block", :height "1px"}
     {:width "1px", :display "inline-block", :height h}))
 
-(defn render [w h] (fn [state mutate] (div {:style (style-space w h)})))
+(defn render [w h] (fn [state mutate!] (div {:style (style-space w h)})))
 
 (def comp-space (create-comp :space render))
 ```
@@ -39,7 +39,7 @@ DOM properties are divided into `style` `event` and `attrs`. Specify them with H
 ```clojure
 (input
   {:style style-input,
-   :event {:input (on-text-state mutate)},
+   :event {:input on-text-state},
    :attrs {:value state}})
 ```
 
@@ -67,18 +67,14 @@ Better to define them with `Atom` since they are the data sources:
 (defonce store-ref (atom schema/store))
 (defonce states-ref (atom {}))
 
-(defn dispatch [op op-data]
+(defn dispatch! [op op-data]
   (let [op-id (.valueOf (js/Date.))
         new-store (updater @store-ref op op-data op-id)]
     (reset! store-ref new-store)))
 
-(defn render-app []
+(defn render-app! []
   (let [mount-target (.querySelector js/document "#app")]
-    (render
-      (comp-container @store-ref)
-      mount-target
-      dispatch
-      states-ref)))
+    (render! (comp-container @store-ref) mount-target dispatch! states-ref)))
 ```
 
 ### Rerender on updates
@@ -88,9 +84,9 @@ Better to render on package load and on changes of data sources:
 ```clojure
 (defn -main []
   (enable-console-print!)
-  (render-app)
-  (add-watch global-store :rerender render-app)
-  (add-watch global-states :rerender render-app))
+  (render-app!)
+  (add-watch global-store :rerender render-app!)
+  (add-watch global-states :rerender render-app!))
 
 (set! (.-onload js/window) -main)
 ```
@@ -99,7 +95,7 @@ Also by using `boot-reload` you get hot swapping for free with store and states 
 
 ```clojure
 (defn on-jsload []
-  (render-app))
+  (render-app!))
 ```
 
 ### Handling events
@@ -109,30 +105,32 @@ This function will be called with `event`(wrapped) and `dispatch` function we de
 And at the end of the function body, call mutate with changes:
 
 ```clojure
-(defn on-text-state [mutate]
-  (fn [e dispatch]
-    (mutate (:value e))))
+(defn on-text-state [e dispatch! mutate!]
+  (mutate (:value e))))
 
 (input
   {:style style-input,
-   :event {:input (on-text-change props state)},
+   :event {:input on-text-change},
    :attrs {:value (:text task)}})
 ```
 
 To handle a global action, call `dispatch` function with an action type and a parameter:
 
 ```clojure
-(defn handle-remove [props state]
-  (fn [event dispatch]
-    (dispatch :remove (:id (:task props)))))
+(defn handle-remove [props]
+  (fn [event dispatch! mutate!]
+    (dispatch! :remove (:id (:task props)))))
 
 (div
   {:style style-button,
-   :event {:click (handle-remove props state)}}
+   :event {:click (handle-remove props)}}
   (span {:attrs {:inner-text "Remove"}}))
 ```
 
-Both `dispatch` and `mutate` will cause a change in `store-ref` or `states-ref`.
+Both `dispatch!` and `mutate` will cause a change in `store-ref` or `states-ref`.
+
+You may have noticed `[state mutate!]` in defining `render` of component.
+Normally it's useless, however if a child component wants to mutate its parent, use this `mutate!` instead.
 
 ### Composing component
 
