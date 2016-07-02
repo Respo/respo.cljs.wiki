@@ -95,8 +95,11 @@ Also by using `boot-reload` you get hot swapping for free with store and states 
 
 ```clojure
 (defn on-jsload []
+  (clear-cache!)
   (render-app!))
 ```
+
+Notice that `clear-cache!` is from `respo.core` and it clears component caches after code updated.
 
 ### Handling events
 
