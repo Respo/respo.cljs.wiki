@@ -108,12 +108,13 @@ This function will be called with `event`(wrapped) and `dispatch` function we de
 And at the end of the function body, call mutate with changes:
 
 ```clojure
-(defn on-text-state [e dispatch! mutate!]
-  (mutate (:value e))))
+(defn on-text-change [mutate!]
+  (fn [e dispatch!]
+    (mutate! (:value e)))))
 
 (input
   {:style style-input,
-   :event {:input on-text-change},
+   :event {:input (on-text-change mutate!)},
    :attrs {:value (:text task)}})
 ```
 
@@ -121,7 +122,7 @@ To handle a global action, call `dispatch` function with an action type and a pa
 
 ```clojure
 (defn handle-remove [props]
-  (fn [event dispatch! mutate!]
+  (fn [e dispatch!]
     (dispatch! :remove (:id (:task props)))))
 
 (div
@@ -130,10 +131,7 @@ To handle a global action, call `dispatch` function with an action type and a pa
   (span {:attrs {:inner-text "Remove"}}))
 ```
 
-Both `dispatch!` and `mutate` will cause a change in `store-ref` or `states-ref`.
-
-You may have noticed `[state mutate!]` in defining `render` of component.
-Normally it's useless, however if a child component wants to mutate its parent, use this `mutate!` instead.
+Both `dispatch!` and `mutate!` will cause a change in `store-ref` or `states-ref`.
 
 ### Composing component
 
