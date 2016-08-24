@@ -1,25 +1,25 @@
-Would like to explore by yourself? Check out this demo: https://github.com/Respo/respo-spa-example
+Would like to explore by yourself? Check out the demos https://github.com/Respo/respo-spa-example
 
 ### What is Respo?
 
-Respo is a simple DOM library like React but totally built with ClojureScript to embrace functional programming.
+Respo is a small DOM library like React but built with ClojureScript to embrace functional programming.
 
 ### Before start
 
-Since you have reached this page, I suppose you have some experiences on Web developing. There are quite some stuffs you need to know:
+Since you have reached this page, I suppose you have experiences on Web apps. There are still stuffs you need to know:
 
 * Clojure
 * ClojureScript https://github.com/clojure/clojurescript/wiki/Quick-Start
 * Boot http://boot-clj.com/
 
-Yeah, I will suggest Boot for its simplicity. Boot is like Gulp. You may also try Figwheel.
+I suggest Boot for simplicity. It's like Gulp. You may also try Figwheel.
 
 ### Component definition
 
-A component is created by calling `create-comp` function with a name and a render method, for example:
+A component is created by calling `create-comp` function with a name and a render method:
 
 ```clj
-(ns respo.component.space
+(ns respo.comp.space
   (:require [respo.alias :refer [create-comp div]]))
 
 (defn style-space [w h]
@@ -32,20 +32,24 @@ A component is created by calling `create-comp` function with a name and a rende
 (def comp-space (create-comp :space render))
 ```
 
-`comp-space` here is a function that accepts props.
+`comp-space` is a function that accepts parameters like `render` function:
 
-DOM properties are divided into `style` `event` and `attrs`. Specify them with HashMaps or nothing:
+```clojure
+(comp-space nil "16px")
+```
+
+DOM properties are divided into `style` `event` and `attrs`. Specify them in HashMaps or nothing:
 
 ```clojure
 (input
-  {:style style-input,
-   :event {:input on-text-state},
-   :attrs {:value state}})
+  {:style {:color "grey"},
+   :event {:input (on-text-state mutate!)}, ; a function, will explain later
+   :attrs {:placeholder "A name"}})
 ```
 
 ### States
 
-Component can also be created with state methods, like:
+A component can also be created with its state methods, like:
 
 ```clojure
 (defn init-state [props] {:draft ""})
@@ -56,12 +60,12 @@ Component can also be created with state methods, like:
 (create-comp :demo init-state update-state render)
 ```
 
-Both `init-state` and `update` are pure functions.
+Both `init-state` and `update-state` are pure functions. And you will use `mutate!` to trigger state updates.
 
 ### Render to the DOM
 
-In order to render, you need to feed the component with `store` and `states`.
-Better to define them with `Atom` since they are the data sources:
+In order to render, you need to define `store` and `states`.
+Use `Atom`s here since they are the data sources that change over time:
 
 ```clojure
 (defonce store-ref (atom schema/store))
@@ -77,9 +81,11 @@ Better to define them with `Atom` since they are the data sources:
     (render! (comp-container @store-ref) mount-target dispatch! states-ref)))
 ```
 
+Note that you need to define `dispatch!` function by yourself.
+
 ### Rerender on updates
 
-Better to render on package load and on changes of data sources:
+Better to render on page load and changes of data sources:
 
 ```clojure
 (defn -main []
@@ -91,7 +97,7 @@ Better to render on package load and on changes of data sources:
 (set! (.-onload js/window) -main)
 ```
 
-Also by using `boot-reload` you get hot swapping for free with store and states retained:
+Also by using `boot-reload` plugin you get hot swapping easily with store and states retained:
 
 ```clojure
 (defn on-jsload []
@@ -103,9 +109,8 @@ Notice that `clear-cache!` is from `respo.core` and it clears component caches a
 
 ### Handling events
 
-To handle a state update, you need to pass a function to `:input` field in `:event`.
-This function will be called with `event`(wrapped) and `dispatch` function we defined in rendering.
-And at the end of the function body, call mutate with changes:
+To handle state updates, you need to pass a function to `:input` field in `:event`.
+This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. Call `mutate!` to change component state:
 
 ```clojure
 (defn on-text-change [mutate!]
@@ -118,7 +123,7 @@ And at the end of the function body, call mutate with changes:
    :attrs {:value (:text task)}})
 ```
 
-To handle a global action, call `dispatch` function with an action type and a parameter:
+To handle a global action, call `dispatch!` function with an action type and a parameter:
 
 ```clojure
 (defn handle-remove [props]
@@ -135,7 +140,7 @@ Both `dispatch!` and `mutate!` will cause a change in `store-ref` or `states-ref
 
 ### Composing component
 
-Reusing components is easy, they are like just functions that returns components:
+Reusing components is easy. They are wrapped functions that return components:
 
 ```clojure
 (div
@@ -158,7 +163,6 @@ Reusing components is easy, they are like just functions that returns components
 We may introduce [Clojure Spec](http://clojure.org/guides/spec) in the future to validate component paramaters.
 
 ### Compile and run
-
 
 You may need a `build.boot` to run ClojureScript, here's the part related:
 
