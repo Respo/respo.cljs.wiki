@@ -1,4 +1,4 @@
-Would like to explore by yourself? Check out this demo: https://github.com/mvc-works/respo-spa-example
+Would like to explore by yourself? Check out this demo: https://github.com/Respo/respo-spa-example
 
 ### What is Respo?
 
@@ -171,7 +171,7 @@ You may need a `build.boot` to run ClojureScript, here's the part related:
     (target)))
 ```
 
-Find the whole `build.boot` at https://github.com/mvc-works/respo-spa-example
+Find the whole `build.boot` at https://github.com/Respo/respo-spa-example
 
 ```bash
 boot dev # and wait a minute
