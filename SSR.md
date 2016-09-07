@@ -32,11 +32,14 @@ How to prepare that virtual DOM? You have to render that by yourself. Since Resp
 
 (defn -main []
   (if (not (empty? ssr-stages))
-    (falsify-stage!
-      (mute-element
-        (render-element
-          (comp-container @store-ref ssr-stages)
-          global-states))))
+    (let [target (.querySelector js/document "#app")]
+      (falsify-stage!
+        target
+        (mute-element
+          (render-element
+            (comp-container @store-ref ssr-stages)
+            global-states))
+        dispatch!)))
   (render-app!)
   (add-watch store-ref :changes render-app!)
   (add-watch states-ref :changes render-app!))
@@ -47,8 +50,10 @@ It can be divided into several steps:
 * call `(comp-container store level-of-ssr)` to make component component
 * call `(render-element component global-states)` to render component
 * call `(mute-element element)` to remove events in the whole component tree
-* call `(falsify-stage! element)` to reset `global-element` we talked above
+* call `(falsify-stage! target element dispatch!)` to reset `global-element` we talked above
 * then call `render!` with `(render-app!)`
+
+In `falsify-stage!` we also setup the event listener, and all listeners are finished registering after `render!` is called, i.e. DOM patching finished.
 
 ### Report bugs
 
