@@ -2,21 +2,21 @@ Would like to explore by yourself? Check out the demos https://github.com/Respo/
 
 ### What is Respo?
 
-Respo is a small DOM library like React but built with ClojureScript to embrace functional programming.
+Respo is a front-end MVC library like React.js but built with ClojureScript to embrace functional programming.
 
 ### Before start
 
 Since you have reached this page, I suppose you have experiences on Web apps. There are still stuffs you need to know:
 
 * Clojure
-* ClojureScript https://github.com/clojure/clojurescript/wiki/Quick-Start
+* ClojureScript http://clojurescript.org
 * Boot http://boot-clj.com/
 
-I suggest Boot for simplicity. It's like Gulp. You may also try Figwheel.
+I suggest Boot which is like Gulp. You may also try Figwheel and Leiningen.
 
 ### Component definition
 
-A component is created by calling `create-comp` function with a name and a render method:
+A component is defined by calling `create-comp` function with a name and a render method:
 
 ```clj
 (ns respo.comp.space
@@ -49,7 +49,7 @@ DOM properties are divided into `style` `event` and `attrs`. Specify them in Has
 
 ### States
 
-A component can also be created with its state methods, like:
+A component can also be created with states, like:
 
 ```clojure
 (defn init-state [props] {:draft ""})
@@ -60,12 +60,12 @@ A component can also be created with its state methods, like:
 (create-comp :demo init-state update-state render)
 ```
 
-Both `init-state` and `update-state` are pure functions. And you will use `mutate!` to trigger state updates.
+Both `init-state` and `update-state`should be pure functions. And you will use `mutate!` to trigger state updates.
 
 ### Render to the DOM
 
 In order to render, you need to define `store` and `states`.
-Use `Atom`s here since they are the data sources that change over time:
+Use Atoms here since they are the data sources that change over time:
 
 ```clojure
 (defonce store-ref (atom schema/store))
@@ -81,6 +81,8 @@ Use `Atom`s here since they are the data sources that change over time:
     (render! (comp-container @store-ref) mount-target dispatch! states-ref)))
 ```
 
+`states` are used by Respo internally, make sure it's `{}` in an Atom.
+
 Note that you need to define `dispatch!` function by yourself.
 
 ### Rerender on updates
@@ -88,19 +90,19 @@ Note that you need to define `dispatch!` function by yourself.
 Better to render on page load and changes of data sources:
 
 ```clojure
-(defn -main []
+(defn -main! []
   (enable-console-print!)
   (render-app!)
   (add-watch global-store :rerender render-app!)
   (add-watch global-states :rerender render-app!))
 
-(set! (.-onload js/window) -main)
+(set! (.-onload js/window) -main!)
 ```
 
 Also by using `boot-reload` plugin you get hot swapping easily with store and states retained:
 
 ```clojure
-(defn on-jsload []
+(defn on-jsload! []
   (clear-cache!)
   (render-app!))
 ```
@@ -170,7 +172,7 @@ You may need a `build.boot` to run ClojureScript, here's the part related:
 (deftask dev []
   (comp
     (watch)
-    (reload :on-jsload 'spa-example.core/on-jsload)
+    (reload :on-jsload 'spa-example.core/on-jsload!)
     (cljs)
     (target)))
 ```
@@ -181,6 +183,6 @@ Find the whole `build.boot` at https://github.com/Respo/respo-spa-example
 boot dev # and wait a minute
 ```
 
-Then open `target/index.html` to see if it works.
+Run `target/index.html` to see if it works.
 
 [Find me on Twitter if you run into problems](https://twitter.com/jiyinyiyong)
