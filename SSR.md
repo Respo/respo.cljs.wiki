@@ -21,7 +21,7 @@ And every time you call `render!`, it checks if old virtual DOM exists. If exist
 
 So SSR is there's already HTML in `<div id="app">{"some HTML existed"}</div>` and Respo need to patch the DOM in the first screen. And in order to generate the patches, we must prepare an old virtual DOM so that we can call diff function.
 
-And note that the HTML transferred over the network does not bind events, and we need to bind them on client side. You will need `mute-element` function below for removing events from virtual DOM.
+And note that the HTML transferred over the network does not bind events, and we need to bind them on client side. Internally there's `mute-element` function to remove events from virtual DOM.
 
 ### `falsify-stage!` solution
 
@@ -35,10 +35,9 @@ How to prepare that virtual DOM? You have to render that by yourself. Since Resp
     (let [target (.querySelector js/document "#app")]
       (falsify-stage!
         target
-        (mute-element
-          (render-element
-            (comp-container @store-ref ssr-stages)
-            global-states))
+        (render-element
+          (comp-container @store-ref ssr-stages)
+          global-states)
         dispatch!)))
   (render-app!)
   (add-watch store-ref :changes render-app!)
@@ -49,7 +48,6 @@ It can be divided into several steps:
 
 * call `(comp-container store level-of-ssr)` to make component component
 * call `(render-element component global-states)` to render component
-* call `(mute-element element)` to remove events in the whole component tree
 * call `(falsify-stage! target element dispatch!)` to reset `global-element` we talked above
 * then call `render!` with `(render-app!)`
 
