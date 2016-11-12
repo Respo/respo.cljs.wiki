@@ -93,6 +93,7 @@ Better to render on page load and changes of data sources:
 (defn -main! []
   (enable-console-print!)
   (render-app!)
+  (add-watch global-store :gc (fn [] (gc-states! global-states)))
   (add-watch global-store :rerender render-app!)
   (add-watch global-states :rerender render-app!))
 
