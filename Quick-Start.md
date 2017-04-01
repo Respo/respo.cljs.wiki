@@ -1,3 +1,6 @@
+> This guide is prepared for `respo@0.3.30`. The latest version of Respo is `0.4.x`.
+
+
 Would like to explore by yourself? Check out the demos https://github.com/Respo/respo-spa-example
 
 ### What is Respo?
