@@ -1,7 +1,4 @@
-> This guide is prepared for `respo@0.3.30`. The latest version of Respo is `0.4.x`.
-
-
-Would like to explore by yourself? Check out the demos https://github.com/Respo/respo-spa-example
+Would like to explore by yourself? Check out the demos https://github.com/Respo/respo-examples or https://github.com/Respo/minimal-respo .
 
 ### What is Respo?
 
@@ -30,7 +27,7 @@ A component is defined by calling `create-comp` function with a name and a rende
     {:width w, :display "inline-block", :height "1px"}
     {:width "1px", :display "inline-block", :height h}))
 
-(defn render [w h] (fn [state mutate!] (div {:style (style-space w h)})))
+(defn render [w h] (fn [cursor] (div {:style (style-space w h)})))
 
 (def comp-space (create-comp :space render))
 ```
@@ -46,7 +43,7 @@ DOM properties are divided into `style` `event` and `attrs`. Specify them in Has
 ```clojure
 (input
   {:style {:color "grey"},
-   :event {:input (on-text-state mutate!)}, ; a function, will explain later
+   :event {:input (on-text-state cursor)}, ; a function, will explain later
    :attrs {:placeholder "A name"}})
 ```
 
@@ -55,15 +52,35 @@ DOM properties are divided into `style` `event` and `attrs`. Specify them in Has
 A component can also be created with states, like:
 
 ```clojure
-(defn init-state [props] {:draft ""})
 
-(defn update-state [old-state changes]
-  (merge old-state changes))
+(defn on-input [old-state cursor]
+  (fn [e dispatch!]
+    (dispatch! :states [cursor (:value e)])))
 
-(create-comp :demo init-state update-state render)
+(defn comp-demo
+  (create-comp :demo
+    (fn [states]
+      (let [state (or (:data states) "")]
+        (input {:attrs {:value state}
+                :event {:input (on-input state cursor)}})))
 ```
 
-Both `init-state` and `update-state`should be pure functions. And you will use `mutate!` to trigger state updates.
+Use `respo.cursor/with-cursor` to pick the branch of the state tree:
+
+```clojure
+(with-cursor :demo (comp-demo (:demo states)))
+```
+
+You also need `respo.cursor/mutate` to update the store since states is held in it:
+
+```clojure
+(defonce ref-store (atom {:states {}}))
+
+(defn updater [store op op-data]
+  (case op
+    :states (update store :states (mutate op-data))
+    store))
+```
 
 ### Render to the DOM
 
@@ -71,20 +88,17 @@ In order to render, you need to define `store` and `states`.
 Use Atoms here since they are the data sources that change over time:
 
 ```clojure
-(defonce store-ref (atom schema/store))
-(defonce states-ref (atom {}))
+(defonce ref-store (atom schema/store))
 
 (defn dispatch! [op op-data]
   (let [op-id (.valueOf (js/Date.))
-        new-store (updater @store-ref op op-data op-id)]
+        new-store (updater @ref-store op op-data op-id)]
     (reset! store-ref new-store)))
 
 (defn render-app! []
   (let [mount-target (.querySelector js/document "#app")]
-    (render! (comp-container @store-ref) mount-target dispatch! states-ref)))
+    (render! (comp-container @ref-store) mount-target dispatch!)))
 ```
-
-`states` are used by Respo internally, make sure it's `{}` in an Atom.
 
 Note that you need to define `dispatch!` function by yourself.
 
@@ -96,9 +110,7 @@ Better to render on page load and changes of data sources:
 (defn -main! []
   (enable-console-print!)
   (render-app!)
-  (add-watch global-store :gc (fn [] (gc-states! global-states)))
-  (add-watch global-store :rerender render-app!)
-  (add-watch global-states :rerender render-app!))
+  (add-watch global-store :rerender render-app!))
 
 (set! (.-onload js/window) -main!)
 ```
@@ -119,13 +131,13 @@ To handle state updates, you need to pass a function to `:input` field in `:even
 This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. Call `mutate!` to change component state:
 
 ```clojure
-(defn on-text-change [mutate!]
+(defn on-text-change [state cursor]
   (fn [e dispatch!]
-    (mutate! (:value e)))))
+    (dispatch! :states [cursor (:value e)]))))
 
 (input
   {:style style-input,
-   :event {:input (on-text-change mutate!)},
+   :event {:input (on-text-change state cursor)},
    :attrs {:value (:text task)}})
 ```
 
