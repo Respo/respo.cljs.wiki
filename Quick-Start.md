@@ -1,12 +1,15 @@
-Would like to explore by yourself? Check out the demos https://github.com/Respo/respo-examples or https://github.com/Respo/minimal-respo .
+Want to explore by yourself?
+
+* Minimal App https://github.com/Respo/minimal-respo
+* Examples https://github.com/Respo/respo-examples
 
 ### What is Respo?
 
-Respo is a front-end MVC library like React.js but built with ClojureScript to embrace functional programming.
+Respo is a virtual DOM library like React, but with ClojureScript to embrace functional programming.
 
 ### Before start
 
-Since you have reached this page, I suppose you have experiences on Web apps. There are still stuffs you need to know:
+Besides experiences on Web apps, you also need to know:
 
 * Clojure
 * ClojureScript http://clojurescript.org
@@ -27,9 +30,11 @@ A component is defined by calling `create-comp` function with a name and a rende
     {:width w, :display "inline-block", :height "1px"}
     {:width "1px", :display "inline-block", :height h}))
 
-(defn render [w h] (fn [cursor] (div {:style (style-space w h)})))
-
-(def comp-space (create-comp :space render))
+(def comp-space
+  (create-comp :space
+    (fn [w h]
+      (fn [cursor]
+        (div {:style (style-space w h)})))))
 ```
 
 `comp-space` is a function that accepts parameters like `render` function:
