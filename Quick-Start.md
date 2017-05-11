@@ -65,9 +65,10 @@ A component can also be created with states, like:
 (defn comp-demo
   (create-comp :demo
     (fn [states]
-      (let [state (or (:data states) "")]
-        (input {:attrs {:value state}
-                :event {:input (on-input state cursor)}})))
+      (fn [cursor]
+        (let [state (or (:data states) "")]
+          (input {:attrs {:value state}
+                  :event {:input (on-input state cursor)}}))))
 ```
 
 Use `respo.cursor/with-cursor` to pick the branch of the state tree:
