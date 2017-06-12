@@ -13,16 +13,15 @@ Besides experiences on Web apps, you also need to know:
 
 * Clojure
 * ClojureScript http://clojurescript.org
-* Boot http://boot-clj.com/
-
-I suggest Boot which is like Gulp. You may also try Figwheel and Leiningen.
+* shadow-cljs https://github.com/thheller/shadow-cljs
 
 ### Component definition
 
-A component is defined by calling `create-comp` function with a name and a render method:
+Components are defined with a macro called `defcomp`:
 
 ```clj
 (ns respo.comp.space
+  (:require-macros [respo.macros :refer [defcomp]])
   (:require [respo.alias :refer [create-comp div]]))
 
 (defn style-space [w h]
@@ -30,11 +29,15 @@ A component is defined by calling `create-comp` function with a name and a rende
     {:width w, :display "inline-block", :height "1px"}
     {:width "1px", :display "inline-block", :height h}))
 
-(def comp-space
-  (create-comp :space
-    (fn [w h]
-      (fn [cursor]
-        (div {:style (style-space w h)})))))
+(defcomp comp-spac [w h]
+  (div {:style (style-space w h)}))
+
+; ; which expands to:
+; (def comp-space
+;   (create-comp :space
+;     (fn [w h]
+;       (fn [cursor]
+;         (div {:style (style-space w h)})))))
 ```
 
 `comp-space` is a function that accepts parameters like `render` function:
@@ -43,13 +46,14 @@ A component is defined by calling `create-comp` function with a name and a rende
 (comp-space nil "16px")
 ```
 
-DOM properties are divided into `style` `event` and `attrs`. Specify them in HashMaps or nothing:
+DOM properties are divided into `style` `event` and attributes. Specify them in HashMaps or nothing:
 
 ```clojure
 (input
   {:style {:color "grey"},
    :event {:input (on-text-state cursor)}, ; a function, will explain later
-   :attrs {:placeholder "A name"}})
+   ; attributes
+   {:placeholder "A name"})
 ```
 
 ### States
@@ -67,7 +71,7 @@ A component can also be created with states, like:
     (fn [states]
       (fn [cursor]
         (let [state (or (:data states) "")]
-          (input {:attrs {:value state}
+          (input {:value state
                   :event {:input (on-input state cursor)}}))))
 ```
 
@@ -80,7 +84,7 @@ Use `respo.cursor/with-cursor` to pick the branch of the state tree:
 You also need `respo.cursor/mutate` to update the store since states is held in it:
 
 ```clojure
-(defonce ref-store (atom {:states {}}))
+(defonce *store (atom {:states {}}))
 
 (defn updater [store op op-data]
   (case op
@@ -94,16 +98,17 @@ In order to render, you need to define `store` and `states`.
 Use Atoms here since they are the data sources that change over time:
 
 ```clojure
-(defonce ref-store (atom schema/store))
+(defonce *store (atom schema/store))
 
 (defn dispatch! [op op-data]
   (let [op-id (.valueOf (js/Date.))
-        new-store (updater @ref-store op op-data op-id)]
-    (reset! store-ref new-store)))
+        new-store (updater @*store op op-data op-id)]
+    (reset! ref-store new-store)))
 
 (defn render-app! []
-  (let [mount-target (.querySelector js/document "#app")]
-    (render! (comp-container @ref-store) mount-target dispatch!)))
+  (let [mount-target (.querySelector js/document "#app")
+        app (comp-container @*store)]
+    (render! app mount-target dispatch!)))
 ```
 
 Note that you need to define `dispatch!` function by yourself.
@@ -113,12 +118,12 @@ Note that you need to define `dispatch!` function by yourself.
 Better to render on page load and changes of data sources:
 
 ```clojure
-(defn -main! []
+(defn main! []
   (enable-console-print!)
   (render-app!)
   (add-watch global-store :rerender render-app!))
 
-(set! (.-onload js/window) -main!)
+(set! (.-onload js/window) main!)
 ```
 
 Also by using `boot-reload` plugin you get hot swapping easily with store and states retained:
@@ -134,7 +139,7 @@ Notice that `clear-cache!` is from `respo.core` and it clears component caches a
 ### Handling events
 
 To handle state updates, you need to pass a function to `:input` field in `:event`.
-This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. Call `mutate!` to change component state:
+This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. To change component state:
 
 ```clojure
 (defn on-text-change [state cursor]
@@ -142,9 +147,9 @@ This function will be called with `event`(wrapped in `:original-event` of `e`) a
     (dispatch! :states [cursor (:value e)]))))
 
 (input
-  {:style style-input,
-   :event {:input (on-text-change state cursor)},
-   :attrs {:value (:text task)}})
+  {:value (:text task)
+   :style style-input
+   :event {:input (on-text-change state cursor)}})
 ```
 
 To handle a global action, call `dispatch!` function with an action type and a parameter:
@@ -157,10 +162,10 @@ To handle a global action, call `dispatch!` function with an action type and a p
 (div
   {:style style-button,
    :event {:click (handle-remove props)}}
-  (span {:attrs {:inner-text "Remove"}}))
+  (span {:inner-text "Remove"}))
 ```
 
-Both `dispatch!` and `mutate!` will cause a change in `store-ref` or `states-ref`.
+Both `dispatch!` will cause a change in `ref-store`.
 
 ### Composing component
 
@@ -173,38 +178,39 @@ Reusing components is easy. They are wrapped functions that return components:
   (button {:style (style-done (:done task))})
   (comp-space 8 nil)
   (input
-    {:style style-input,
-     :event {:input (on-text-change props state)},
-     :attrs {:value (:text task)}})
+    {:value (:text task)
+     :style style-input
+     :event {:input (on-text-change props state)}})
   (comp-space 8 nil)
   (div
     {:style style-time}
     (span
-      {:style style-time,
-       :attrs {:inner-text (:time state)}})))
+      {:inner-text (:time state)
+       :style style-time})))
 ```
-
-We may introduce [Clojure Spec](http://clojure.org/guides/spec) in the future to validate component paramaters.
 
 ### Compile and run
 
-You may need a `build.boot` to run ClojureScript, here's the part related:
+You may need a `shadow-cljs.edn` to configure the compiler:
 
-```clojure
-(deftask dev []
-  (comp
-    (watch)
-    (reload :on-jsload 'spa-example.core/on-jsload!)
-    (cljs)
-    (target)))
+```edn
+{:source-paths ["src"]
+ :dependencies [[mvc-works/hsl "0.1.2"]
+                [respo/ui "0.1.9"]
+                [respo "0.4.4"]]
+ :builds {:app {:output-dir "target/"
+                :asset-path "."
+                :target :browser
+                :modules {:main {:entries [app.main]}}
+                :devtools {:after-load app.main/reload!}}}}
 ```
 
 Find the whole `build.boot` at https://github.com/Respo/respo-spa-example
 
 ```bash
-boot dev # and wait a minute
+shadow-cljs -b app --dev
 ```
 
-Run `target/index.html` to see if it works.
+Serve an HTML with js files in `target/` to run it.
 
-[Find me on Twitter if you run into problems](https://twitter.com/jiyinyiyong)
+I will be on [Twitter](https://twitter.com/jiyinyiyong) if you need help.
