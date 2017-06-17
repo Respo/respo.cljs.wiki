@@ -5,26 +5,26 @@ Respo API
 ### User APIs
 
 * `respo.alias`
-* * [div](docs/div.md)
-* * [create-comp](docs/create-comp.md)
-* * [create-element](docs/create-element.md)
+* * [div](docs/div)
+* * [create-comp](docs/create-comp)
+* * [create-element](docs/create-element)
 * `respo.comp.text`
-* * [comp-code](docs/comp-code.md)
-* * [comp-text](docs/comp-text.md)
+* * [comp-code](docs/comp-code)
+* * [comp-text](docs/comp-text)
 * `respo.comp.space`
-* * [comp-space](docs/comp-space.md)
+* * [comp-space](docs/comp-space)
 * `respo.comp.debug`
-* * [comp-debug](docs/comp-debug.md)
+* * [comp-debug](docs/comp-debug)
 * `respo.core`
-* * [render!](docs/render_.md)
-* * [clear-cache!](docs/clear-cache_.md)
-* * [falsify-stage!](docs/falsify-stage_.md)
+* * [render!](docs/render_)
+* * [clear-cache!](docs/clear-cache_)
+* * [falsify-stage!](docs/falsify-stage_)
 * `respo.cursor`
-* * [with-cursor](docs/with-cursor.md)
-* * [mutate](docs/mutate.md)
+* * [with-cursor](docs/with-cursor)
+* * [mutate](docs/mutate)
 * `respo.render.html`
-* * [make-html](docs/make-html.md)
-* * [make-string](docs/make-string.md)
+* * [make-html](docs/make-html)
+* * [make-string](docs/make-string)
 
 ### Lower level APIs
 
@@ -34,18 +34,18 @@ I documented the APIs that can be useful.
 It's possible to discover new features we have't noticed yet.
 
 * `respo.render.expander`
-* * [render-app](docs/render-app.md)
+* * [render-app](docs/render-app)
 * `respo.util.format`
-* * [purify-element](docs/purify-element.md)
-* * [mute-element](docs/mute-element.md)
+* * [purify-element](docs/purify-element)
+* * [mute-element](docs/mute-element)
 * `respo.render.differ`
-* * [find-element-diffs](docs/find-element-diffs.md)
+* * [find-element-diffs](docs/find-element-diffs)
 * `respo.render.patcher`
-* * [apply-dom-changes](docs/apply-dom-changes.md)
+* * [apply-dom-changes](docs/apply-dom-changes)
 * `respo.controller.client`
-* * [activate-instance](docs/activate-instance.md)
-* * [mutate-factory](docs/mutate-factory.md)
-* * [release-instance](docs/release-instance.md)
+* * [activate-instance](docs/activate-instance)
+* * [mutate-factory](docs/mutate-factory)
+* * [release-instance](docs/release-instance)
 * `respo.controller.deliver`
-* * [build-deliver-event](docs/build-deliver-event.md)
-* * [patch-instance](docs/patch-instance.md)
+* * [build-deliver-event](docs/build-deliver-event)
+* * [patch-instance](docs/patch-instance)
