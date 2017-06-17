@@ -6,6 +6,7 @@ Respo API
 
 Namespace | Function
 ---- | ----
+respo.macros | [defcomp](defcomp)
 respo.alias | [div](div) <br/> [create-comp](create-comp) <br/> [create-element](create-element)
 respo.comp.text | [comp-code](comp-code) <br/> [comp-text](comp-text)
 respo.comp.space | [comp-space](comp-space)
