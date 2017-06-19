@@ -3,6 +3,8 @@ Respo is a virtual DOM library in ClojureScript
 
 Inspired by React and Reagent.
 
+[![Respo](https://img.shields.io/clojars/v/respo/respo.svg)](https://clojars.org/respo/respo)
+
 * [Home](http://respo.site)
 * [API](API)
 * [Demo](http://repo.respo.site/respo/)
