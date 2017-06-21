@@ -9,7 +9,7 @@ In the app, very short code is enough:
 (defn on-jsload []
   (clear-cache!) ; clear component cachees
   (render-app!) ; rerender DOM tree, I mean, a diff/patch loop
-  (println "code update."))
+  (println "Code update."))
 ```
 
 If you are using Boot, and suppose the namespace is `stack-workflow.core`,
@@ -20,15 +20,13 @@ don't forget to add the code to trigger `on-jsload`:
         :cljs-asset-path ".")
 ```
 
-In Respo, you are asked to define `global-store` and `global-states` explicitly. They the global states of data. As an Atom, the value inside is immutable, but the reference is mutable. During hot swapping, variables defined with `defonce` will be retained. As a result, component states are persistent even code is swapped:
+In Respo, you are asked to define `*store` explicitly. They the global states of data. As an Atom, the value inside is immutable, but the reference is mutable. During hot swapping, variables defined with `defonce` will be retained. As a result, component states are persistent even code is swapped:
 
 ```clojure
-(defonce global-store
+(defonce *store
  (atom
    (or
-     (let [raw (or (.getItem js/localStorage "respo") "[]")]
+     (let [raw (or (.getItem js/localStorage "respo") "{:data [], :states {}}")]
        (read-string raw))
      schema/store)))
-
-(defonce global-states (atom {}))
 ```

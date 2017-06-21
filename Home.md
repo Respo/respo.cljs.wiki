@@ -16,8 +16,6 @@ Inspired by React and Reagent.
 
 * [Why Respo?](why-respo)
 * [Pros and Cons](pros-and-cons)
-* [Environment](environment)
-* [Tutorial](tutorial)
 * [DOM Elements](dom-elements)
 * [DOM Properties](dom-properties)
 * [DOM Events](dom-events)

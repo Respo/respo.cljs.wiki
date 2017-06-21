@@ -43,7 +43,7 @@ You can find more in the [source code][styles].
 Actually there's one more solution to specify CSS content, the `<style>` element:
 
 ```clojure
-(style {:attrs {:innerHTML ".demo {color: red;}"}})
+(style {:innerHTML ".demo {color: red;}"})
 ```
 
 It may look awkward but sometimes quite useful for pseudo classes.

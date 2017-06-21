@@ -1,6 +1,10 @@
 
 ## `mutate`
 
+```clojure
+respo.cursor/mutate
+```
+
 Since states is maintained insides Store within `:states`, updating state is just dispatching an action called `:states` with data like:
 
 ```clojure

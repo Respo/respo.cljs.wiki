@@ -15,7 +15,8 @@ More specificly, it's common pattern to use `->>` to transform the list:
 
 ```clojure
 (div
-  {:style style-list, :attrs {:class-name "task-list"}}
+  {:class-name "task-list",
+   :style style-list}
   (->>
     tasks
     (reverse)
