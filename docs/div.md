@@ -1,17 +1,16 @@
 
 ## `div`
 
-Here's how you use `div` function to create a tree of `<div>`s:
+Here's how you use `div` macro to create a tree of `<div>`s:
 
 ```clojure
-(div {:style {}
-      :event {}
-      :attrs {}}
+(div {:class-name "example"
+      :style {}
+      :event {}}
   (div {})
   (div {}))
 ```
 
-It's first argument is a HashMap consisted of `:style` `:event` and `:attrs`.
-Each of them is a HashMap, and you may have seen the demos.
+Its first argument is a HashMap consists of `:style` `:event` and other properties. For property like `el.lassName`, you write in `:class-name`.
 
 Find more in [DOM elements](/guide/dom-elements.html).

@@ -1,3 +1,4 @@
+
 Want to explore by yourself?
 
 * Minimal App https://github.com/Respo/minimal-respo
@@ -21,23 +22,26 @@ Components are defined with a macro called `defcomp`:
 
 ```clj
 (ns respo.comp.space
-  (:require-macros [respo.macros :refer [defcomp]])
-  (:require [respo.alias :refer [create-comp div]]))
+  (:require-macros [respo.macros :refer [defcomp div]])
+  (:require [respo.alias :refer [create-comp]]))
 
-(defn style-space [w h]
+(def style-space
+  {:width "1px", :display "inline-block", :height "1px"})
+
+(defn compute [w h]
   (if (some? w)
-    {:width w, :display "inline-block", :height "1px"}
-    {:width "1px", :display "inline-block", :height h}))
+    (assoc style-space :width w)
+    (assoc style-space :height h)))
 
-(defcomp comp-spac [w h]
-  (div {:style (style-space w h)}))
+(defcomp comp-space [w h]
+  (div {:style (compute w h)}))
 
-; ; which expands to:
-; (def comp-space
-;   (create-comp :space
-;     (fn [w h]
-;       (fn [cursor]
-;         (div {:style (style-space w h)})))))
+; which expands to:
+(def comp-space
+  (create-comp :space
+    (fn [w h]
+      (fn [cursor]
+        (div {:style (compute w h)})))))
 ```
 
 `comp-space` is a function that accepts parameters like `render` function:
@@ -56,24 +60,42 @@ DOM properties are divided into `style` `event` and attributes. Specify them in 
    {:placeholder "A name"})
 ```
 
-### States
+### Short hands
 
-A component can also be created with states, like:
+`<>` is a macro to simplify you simple text:
 
 ```clojure
+(<> span text style)
+```
 
+expands to
+
+```clojure
+(span {:inner-text text, :style style})
+```
+
+`=<` is an alias for `comp-space`, just use it like that:
+
+```clojure
+(=< 8 nil) ; (comp-space 8 nil)
+```
+
+### States
+
+A component can also be created with states.
+`cursor` is inserted with macro `defcomp` so no worries.
+
+```clojure
 (defn on-input [old-state cursor]
   (fn [e dispatch!]
     (dispatch! :states [cursor (:value e)])))
 
-(defn comp-demo
-  (create-comp :demo
-    (fn [states]
-      (fn [cursor]
-        (let [state (or (:data states) "")]
-          (input {:value state
-                  :event {:input (on-input state cursor)}}))))
+(defcomp comp-demo [states]
+  (let [state (or (:data states) "")]
+    (input {:value state
+            :event {:input (on-input state cursor)}}))
 ```
+
 
 Use `respo.cursor/with-cursor` to pick the branch of the state tree:
 
@@ -86,7 +108,7 @@ You also need `respo.cursor/mutate` to update the store since states is held in 
 ```clojure
 (defonce *store (atom {:states {}}))
 
-(defn updater [store op op-data]
+(defn updater [store op op-data op-id]
   (case op
     :states (update store :states (mutate op-data))
     store))
@@ -100,10 +122,12 @@ Use Atoms here since they are the data sources that change over time:
 ```clojure
 (defonce *store (atom schema/store))
 
+(defn id! [] (.valueOf (js/Date.))
+
 (defn dispatch! [op op-data]
-  (let [op-id (.valueOf (js/Date.))
+  (let [op-id (id!))
         new-store (updater @*store op op-data op-id)]
-    (reset! ref-store new-store)))
+    (reset! *store new-store)))
 
 (defn render-app! []
   (let [mount-target (.querySelector js/document "#app")
@@ -119,7 +143,6 @@ Better to render on page load and changes of data sources:
 
 ```clojure
 (defn main! []
-  (enable-console-print!)
   (render-app!)
   (add-watch global-store :rerender render-app!))
 
@@ -162,10 +185,10 @@ To handle a global action, call `dispatch!` function with an action type and a p
 (div
   {:style style-button,
    :event {:click (handle-remove props)}}
-  (span {:inner-text "Remove"}))
+  (<> span "Remove"))
 ```
 
-Both `dispatch!` will cause a change in `ref-store`.
+Both `dispatch!` will cause a change in `*store`.
 
 ### Composing component
 
@@ -197,7 +220,7 @@ You may need a `shadow-cljs.edn` to configure the compiler:
 {:source-paths ["src"]
  :dependencies [[mvc-works/hsl "0.1.2"]
                 [respo/ui "0.1.9"]
-                [respo "0.4.4"]]
+                [respo "0.5.0"]]
  :builds {:app {:output-dir "target/"
                 :asset-path "."
                 :target :browser
@@ -205,12 +228,18 @@ You may need a `shadow-cljs.edn` to configure the compiler:
                 :devtools {:after-load app.main/reload!}}}}
 ```
 
-Find the whole `build.boot` at https://github.com/Respo/respo-spa-example
+then you can compile it:
 
 ```bash
-shadow-cljs -b app --dev
+shadow-cljs watch app
 ```
 
-Serve an HTML with js files in `target/` to run it.
+Find the more in https://github.com/Respo/minimal-respo
+
+Create an HTML with `<script src="main.js"></script>` in `target/` to run it.
+
+```bash
+http-server target/
+```
 
 I will be on [Twitter](https://twitter.com/jiyinyiyong) if you need help.
