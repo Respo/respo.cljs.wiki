@@ -13,5 +13,5 @@
 `target` is the mount pointer. `global-states` is the reference to the atom of states.
 
 Internally there's a mutable state tracking the DOM state.
-And the state `falsify-stage!` changes is this one.
+And the state `realize-ssr!` changes is this one.
 

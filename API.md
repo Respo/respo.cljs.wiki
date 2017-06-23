@@ -9,7 +9,7 @@ Namespace | Function
 `respo.macros` | [`defcomp`](defcomp) <br/> [`div`](div) <br/> [`<>`](expand-tag)
 `respo.comp.space` | [`comp-space` or `=<`](comp-space)
 `respo.comp.inspect` | [`comp-inspect`](comp-inspect)
-`respo.core` | [`create-comp`](create-comp) <br/> [`create-element`](create-element) <br/> [`render!`](render_) <br/> [`clear-cache!`](clear-cache_) <br/> [`falsify-stage!`](falsify-stage_)
+`respo.core` | [`create-comp`](create-comp) <br/> [`create-element`](create-element) <br/> [`render!`](render_) <br/> [`clear-cache!`](clear-cache_) <br/> [`realize-ssr!`](realize-ssr_)
 `respo.cursor` | [`with-cursor`](with-cursor) <br/> [`mutate`](mutate)
 `respo.render.html` | [`make-html`](make-html) <br/> [`make-string`](make-string)
 

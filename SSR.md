@@ -23,7 +23,7 @@ So SSR is there's already HTML in `<div class="app">{"some HTML existed"}</div>`
 
 And note that the HTML transferred over the network does not bind events, and we need to bind them on client side. Internally there's `mute-element` function to remove events from virtual DOM.
 
-### `falsify-stage!` solution
+### `realize-ssr!` solution
 
 How to prepare that virtual DOM? You have to render that by yourself. Since Respo components are like functions, it's not hard. Read code below:
 
@@ -34,7 +34,7 @@ How to prepare that virtual DOM? You have to render that by yourself. Since Resp
 
 (defn -main []
   (if server-rendered?
-    (falsify-stage!
+    (realize-ssr!
       target
       (render-element (comp-container @*store))
       dispatch!))
@@ -46,10 +46,10 @@ It can be divided into several steps:
 
 * call `(comp-container store)` to create component
 * call `(render-element component)` to render component to virtual DOM
-* call `(falsify-stage! target element dispatch!)` to reset `*global-element` we mentioned above
+* call `(realize-ssr! target element dispatch!)` to reset `*global-element` we mentioned above
 * then call `render!` with `(render-app!)`
 
-In `falsify-stage!` we also setup the event listener, and all listeners are finished registering after `render!` is called, i.e. DOM patching finished.
+In `realize-ssr!` we also setup the event listener, and all listeners are finished registering after `render!` is called, i.e. DOM patching finished.
 
 ### Report bugs
 
