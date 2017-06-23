@@ -87,8 +87,8 @@ A component can also be created with states.
 
 ```clojure
 (defn on-input [old-state cursor]
-  (fn [e dispatch!]
-    (dispatch! :states [cursor (:value e)])))
+  (fn [e dispatch! mutate!]
+    (mutate! (:value e))))
 
 (defcomp comp-demo [states]
   (let [state (or (:data states) "")]
@@ -96,11 +96,13 @@ A component can also be created with states.
             :event {:input (on-input state cursor)}}))
 ```
 
+`(mutate! s)` updates state of current component.
+To update parents' states, use `(mutate! cursor s)` with a right `cursor`(advanced topic).
 
-Use `respo.cursor/with-cursor` to pick the branch of the state tree:
+Use `respo.macros/cursor->` to pick the branch of the state tree:
 
 ```clojure
-(with-cursor :demo (comp-demo (:demo states)))
+(cursor-> :demo comp-demo states)
 ```
 
 You also need `respo.cursor/mutate` to update the store since states is held in it:
@@ -165,21 +167,21 @@ To handle state updates, you need to pass a function to `:input` field in `:even
 This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. To change component state:
 
 ```clojure
-(defn on-text-change [state cursor]
-  (fn [e dispatch!]
-    (dispatch! :states [cursor (:value e)]))))
+(defn on-text-change [old-state]
+  (fn [e dispatch! mutate!]
+    (mutate! (:value e))))
 
 (input
   {:value (:text task)
    :style style-input
-   :event {:input (on-text-change state cursor)}})
+   :event {:input (on-text-change old-state)}})
 ```
 
 To handle a global action, call `dispatch!` function with an action type and a parameter:
 
 ```clojure
 (defn handle-remove [props]
-  (fn [e dispatch!]
+  (fn [e dispatch! mutate!]
     (dispatch! :remove (:id (:task props)))))
 
 (div

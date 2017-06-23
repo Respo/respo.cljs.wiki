@@ -22,6 +22,7 @@ Inspired by React and Reagent.
 * [Styles](styles)
 * [Virtual DOM](virtual-dom)
 * [List Rendering](render-list)
+* [Component States](component-states)
 * [Hot Swapping](hot-swapping)
 * [Base Components](base-components)
 * [Server Rendering](server-rendering)
