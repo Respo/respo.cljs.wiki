@@ -16,7 +16,7 @@ And an element created like:
 
 (input
   {:placeholder "Pick a name, and hit Enter"
-   :event {:keydown (on-keydown cursor)}
+   :on {:keydown (on-keydown cursor)}
    :style {:line-height 2
            :width "100%"}})
 ```

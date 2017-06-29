@@ -19,7 +19,7 @@ If you define component like this:
 (div
   {:style {:color "red"}
    :attrs {:class-name "demo"}
-   :event {:click (fn [e dispatch!])}}
+   :on {:click (fn [e dispatch!])}}
   (div {}))
 ```
 

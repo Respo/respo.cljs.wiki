@@ -55,7 +55,7 @@ DOM properties are divided into `style` `event` and attributes. Specify them in 
 ```clojure
 (input
   {:style {:color "grey"},
-   :event {:input (on-text-state cursor)}, ; a function, will explain later
+   :on {:input (on-text-state cursor)}, ; a function, will explain later
    ; attributes
    {:placeholder "A name"})
 ```
@@ -93,7 +93,7 @@ A component can also be created with states.
 (defcomp comp-demo [states]
   (let [state (or (:data states) "")]
     (input {:value state
-            :event {:input (on-input state cursor)}}))
+            :on {:input (on-input state cursor)}}))
 ```
 
 `(mutate! s)` updates state of current component.
@@ -163,7 +163,7 @@ Notice that `clear-cache!` is from `respo.core` and it clears component caches a
 
 ### Handling events
 
-To handle state updates, you need to pass a function to `:input` field in `:event`.
+To handle state updates, you need to pass a function to `:input` field in `:on`.
 This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. To change component state:
 
 ```clojure
@@ -174,7 +174,7 @@ This function will be called with `event`(wrapped in `:original-event` of `e`) a
 (input
   {:value (:text task)
    :style style-input
-   :event {:input (on-text-change old-state)}})
+   :on {:input (on-text-change old-state)}})
 ```
 
 To handle a global action, call `dispatch!` function with an action type and a parameter:
@@ -186,11 +186,11 @@ To handle a global action, call `dispatch!` function with an action type and a p
 
 (div
   {:style style-button,
-   :event {:click (handle-remove props)}}
+   :on {:click (handle-remove props)}}
   (<> span "Remove"))
 ```
 
-Both `dispatch!` will cause a change in `*store`.
+`dispatch!` will cause a change in `*store`. Also note previously `:on` was `:event`.
 
 ### Composing component
 
@@ -205,7 +205,7 @@ Reusing components is easy. They are wrapped functions that return components:
   (input
     {:value (:text task)
      :style style-input
-     :event {:input (on-text-change props state)}})
+     :on {:input (on-text-change props state)}})
   (comp-space 8 nil)
   (div
     {:style style-time}

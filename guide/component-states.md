@@ -52,7 +52,7 @@ Currently when you write:
     (<> div (str (:count 1)) nil)
     (=< 8 0)
     (button {:inner-text "inc"
-             :event {:click (on-click state)}})))
+             :on {:click (on-click state)}})))
 ```
 
 after macros expanded it becomes:
@@ -73,7 +73,7 @@ after macros expanded it becomes:
           (div {:inner-text (str (:count 1)), :style nil})
           (comp-space 8 0)
           (button {:inner-text "inc"
-                   :event {:click (on-click state)}}))))))
+                   :on {:click (on-click state)}}))))))
 ```
 
 It looks tedious but you can see `cursor` in the code.
@@ -97,7 +97,7 @@ And we can pass `cursor` explicitly to show how it works:
           (div {:inner-text (str (:count 1)), :style nil})
           (comp-space 8 0)
           (button {:inner-text "inc"
-                   :event {:click (on-click cursor state)}}))))))
+                   :on {:click (on-click cursor state)}}))))))
 ```
 
 So `mutate!` is merely a small wrapper on top of `(dispatch! :states [cursor %])`.
