@@ -26,4 +26,4 @@ Namespace | Function
 `respo.util.format` | [`purify-element`](purify-element) <br/> [`mute-element`](mute-element)
 `respo.render.diff` | [`find-element-diffs`](find-element-diffs)
 `respo.render.patch` | [`apply-dom-changes`](apply-dom-changes)
-`respo.controller.client` | [`activate-instance!`](activate-instance_) <br/> [`patch-instance!`][patch-instance_]
+`respo.controller.client` | [`activate-instance!`](activate-instance_) <br/> [`patch-instance!`](patch-instance_)
