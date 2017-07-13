@@ -187,7 +187,7 @@ To handle a global action, call `dispatch!` function with an action type and a p
 (div
   {:style style-button,
    :on {:click (handle-remove props)}}
-  (<> span "Remove"))
+  (<> span "Remove" nil))
 ```
 
 `dispatch!` will cause a change in `*store`. Also note previously `:on` was `:event`.
