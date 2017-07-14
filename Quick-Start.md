@@ -131,10 +131,11 @@ Use Atoms here since they are the data sources that change over time:
         new-store (updater @*store op op-data op-id)]
     (reset! *store new-store)))
 
+(def mount-target (.querySelector js/document "#app"))
+
 (defn render-app! []
-  (let [mount-target (.querySelector js/document "#app")
-        app (comp-container @*store)]
-    (render! app mount-target dispatch!)))
+  (let [app (comp-container @*store)]
+    (render! mount-target app dispatch!)))
 ```
 
 Note that you need to define `dispatch!` function by yourself.
