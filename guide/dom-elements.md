@@ -1,17 +1,23 @@
 
 ## DOM elements
 
-An element is defined with [`create-element`](/docs/create-element.html) like:
+An element is defined with [`create-element`](create-element) like:
 
 ```clojure
 (defmacro a [props & children]
   `(create-element :a ~props ~@children))
 ```
 
+Where `children` comes with keys since Respo always need keys(in keyword, string, or number) to compare children:
+
+```edn
+[[1 (span {})
+  2 (span {})]]
+```
+
 And an element created like:
 
 ```clojure
-
 (defn on-keydown [cursor] (fn [e dispatch!]))
 
 (input
@@ -26,6 +32,17 @@ might be rendered to an element with events bound:
 ```xml
 <input placeholder="Pick a name, and hit Enter"
        style="line-height:2;width:100%;">
+```
+
+Internally an element is stored with EDN like:
+
+```edn
+{:name tag-name,
+ :coord nil,
+ :attrs attrs,
+ :style styles,
+ :event event,
+ :children children}
 ```
 
 Some of the frequently used elements are defined in `respo.alias`:
