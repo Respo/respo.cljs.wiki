@@ -6,7 +6,7 @@ Want to explore by yourself?
 
 ### What is Respo?
 
-Respo is a virtual DOM library like React, but with ClojureScript to embrace functional programming.
+Respo is a virtual DOM library like React, built with ClojureScript to embrace functional programming.
 
 ### Before start
 
@@ -20,7 +20,16 @@ Besides experiences on Web apps, you also need to know:
 
 Components are defined with a macro called `defcomp`:
 
-```clj
+```clojure
+(defcomp comp-space [w h]
+  (div {:style {}}))
+```
+
+where `div` is a macro for creating virtual element for `<div>`.
+
+The full code looks like:
+
+```clojure
 (ns respo.comp.space
   (:require-macros [respo.macros :refer [defcomp div]])
   (:require [respo.alias :refer [create-comp]]))
@@ -28,15 +37,15 @@ Components are defined with a macro called `defcomp`:
 (def style-space
   {:width "1px", :display "inline-block", :height "1px"})
 
-(defn compute [w h]
-  (if (some? w)
-    (assoc style-space :width w)
-    (assoc style-space :height h)))
+(defn compute [w h] (if (some? w) (assoc style-space :width w) (assoc style-space :height h)))
 
 (defcomp comp-space [w h]
   (div {:style (compute w h)}))
+```
 
-; which expands to:
+Internally, `defcomp` will expand the expression to:
+
+```clojure
 (def comp-space
   (create-comp :space
     (fn [w h]
@@ -44,10 +53,10 @@ Components are defined with a macro called `defcomp`:
         (div {:style (compute w h)})))))
 ```
 
-`comp-space` is a function that accepts parameters like `render` function:
+So `comp-space` is a function:
 
 ```clojure
-(comp-space nil "16px")
+(comp-space nil 16)
 ```
 
 DOM properties are divided into `style` `event` and attributes. Specify them in HashMaps or nothing:
@@ -55,14 +64,14 @@ DOM properties are divided into `style` `event` and attributes. Specify them in 
 ```clojure
 (input
   {:style {:color "grey"},
-   :on {:input (on-text-state cursor)}, ; a function, will explain later
+   :on {:input (on-text-state cursor)}, ; a function for each event, will explain later
    ; attributes
    {:placeholder "A name"})
 ```
 
 ### Short hands
 
-`<>` is a macro to simplify you simple text:
+`<>` is a macro, like alias:
 
 ```clojure
 (<> span text style)
@@ -88,10 +97,10 @@ A component can also be created with states.
 ```clojure
 (defn on-input [old-state cursor]
   (fn [e dispatch! mutate!]
-    (mutate! (:value e))))
+    (mutate! (:value e)))) ; will mutate component state(saved in global store)
 
 (defcomp comp-demo [states]
-  (let [state (or (:data states) "")]
+  (let [state (or (:data states) "")] ; setting initial state with `(or nil "")`
     (input {:value state
             :on {:input (on-input state cursor)}}))
 ```
@@ -99,13 +108,27 @@ A component can also be created with states.
 `(mutate! s)` updates state of current component.
 To update parents' states, use `(mutate! cursor s)` with a right `cursor`(advanced topic).
 
-Use `respo.macros/cursor->` to pick the branch of the state tree:
+Component states are not saved locally with components, but as a tree inside the store. Suppose store is:
+
+```clojure
+{:states {}}
+```
+
+Use `respo.macros/cursor->` to specify a new branch of the state tree:
 
 ```clojure
 (cursor-> :demo comp-demo states)
 ```
 
-You also need `respo.cursor/mutate` to update the store since states is held in it:
+Then the state of `comp-demo` would be in global store:
+
+```clojure
+{:states {:demo nil}}
+```
+
+Actually it's still `{:states {}}`, but it's like we got `nil` when you look into `(:demo state)`.
+
+You also need `respo.cursor/mutate` to update state tree in the store:
 
 ```clojure
 (defonce *store (atom {:states {}}))
@@ -116,13 +139,15 @@ You also need `respo.cursor/mutate` to update the store since states is held in 
     store))
 ```
 
+The `op-data` in the example means "path" or "branch".
+
 ### Render to the DOM
 
 In order to render, you need to define `store` and `states`.
 Use Atoms here since they are the data sources that change over time:
 
 ```clojure
-(defonce *store (atom schema/store))
+(defonce *store (atom {:states {}}))
 
 (defn id! [] (.valueOf (js/Date.))
 
@@ -152,20 +177,21 @@ Better to render on page load and changes of data sources:
 (set! (.-onload js/window) main!)
 ```
 
-Also by using `boot-reload` plugin you get hot swapping easily with store and states retained:
+To cooperate with hot swapping:
 
 ```clojure
-(defn on-jsload! []
+(defn reload! []
   (clear-cache!)
   (render-app!))
 ```
 
 Notice that `clear-cache!` is from `respo.core` and it clears component caches after code updated.
+Caching is a mechanism to speed up virtual DOM rendering. It's invalidated after code changes.
 
 ### Handling events
 
-To handle state updates, you need to pass a function to `:input` field in `:on`.
-This function will be called with `event`(wrapped in `:original-event` of `e`) and `dispatch!` function we defined in rendering. To change component state:
+To make state update, you need to pass a function to `:input` field in `:on`.
+This function will be called with parameters of `event`(wrapped in `:original-event` of `e`), `dispatch!`(function we defined before), `mutate!`. `mutate!` changes a component state:
 
 ```clojure
 (defn on-text-change [old-state]
@@ -178,7 +204,7 @@ This function will be called with `event`(wrapped in `:original-event` of `e`) a
    :on {:input (on-text-change old-state)}})
 ```
 
-To handle a global action, call `dispatch!` function with an action type and a parameter:
+To handle a global action, call `dispatch!` with an action type and a parameter:
 
 ```clojure
 (defn handle-remove [props]
