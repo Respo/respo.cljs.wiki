@@ -83,6 +83,13 @@ expands to
 (span {:inner-text text, :style style})
 ```
 
+Being a multiple arity macro, it also supports:
+
+```bash
+(<> span text)
+(<> text)
+```
+
 `=<` is an alias for `comp-space`, just use it like that:
 
 ```clojure
