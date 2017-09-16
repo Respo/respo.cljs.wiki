@@ -49,7 +49,7 @@ Internally, `defcomp` will expand the expression to:
 (def comp-space
   (create-comp :space
     (fn [w h]
-      (fn [cursor]
+      (fn [*cursor*]
         (div {:style (compute w h)})))))
 ```
 
@@ -64,7 +64,7 @@ DOM properties are divided into `style` `event` and attributes. Specify them in 
 ```clojure
 (input
   {:style {:color "grey"},
-   :on {:input (on-text-state cursor)}, ; a function for each event, will explain later
+   :on {:input (on-text-state *cursor*)}, ; a function for each event, will explain later
    ; attributes
    {:placeholder "A name"})
 ```
@@ -99,21 +99,21 @@ Being a multiple arity macro, it also supports:
 ### States
 
 A component can also be created with states.
-`cursor` is inserted with macro `defcomp` so no worries.
+`*cursor*` is inserted with macro `defcomp` so no worries.
 
 ```clojure
-(defn on-input [old-state cursor]
+(defn on-input [old-state *cursor*]
   (fn [e dispatch! mutate!]
     (mutate! (:value e)))) ; will mutate component state(saved in global store)
 
 (defcomp comp-demo [states]
   (let [state (or (:data states) "")] ; setting initial state with `(or nil "")`
     (input {:value state
-            :on {:input (on-input state cursor)}}))
+            :on {:input (on-input state *cursor*)}}))
 ```
 
 `(mutate! s)` updates state of current component.
-To update parents' states, use `(mutate! cursor s)` with a right `cursor`(advanced topic).
+To update parents' states, use `(mutate! *cursor* s)` with a right `*cursor*`(advanced topic).
 
 Component states are not saved locally with components, but as a tree inside the store. Suppose store is:
 

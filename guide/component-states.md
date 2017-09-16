@@ -67,7 +67,7 @@ after macros expanded it becomes:
 (def comp-demo
   (create-comp
     (fn [states]
-      (fn [cursor]
+      (fn [*cursor*]
         (let [state (or (:data states) initial-state)])
         (create-element :div {}
           (div {:inner-text (str (:count 1)), :style nil})
@@ -76,37 +76,37 @@ after macros expanded it becomes:
                    :on {:click (on-click state)}}))))))
 ```
 
-It looks tedious but you can see `cursor` in the code.
-And we can pass `cursor` explicitly to show how it works:
+It looks tedious but you can see `*cursor*` in the code.
+And we can pass `*cursor*` explicitly to show how it works:
 
 ```clojure
 
 (def initial-state {:count 1})
 
-(defn on-click [cursor state]
+(defn on-click [*cursor* state]
   (fn [e dispatch! mutate!]
     ; (mutate! (update state :count inc))
-    (dispatch! :states [cursor (update state :count inc)])))
+    (dispatch! :states [*cursor* (update state :count inc)])))
 
 (def comp-demo
   (create-comp
     (fn [states]
-      (fn [cursor]
+      (fn [*cursor*]
         (let [state (or (:data states) initial-state)])
         (create-element :div {}
           (div {:inner-text (str (:count 1)), :style nil})
           (comp-space 8 0)
           (button {:inner-text "inc"
-                   :on {:click (on-click cursor state)}}))))))
+                   :on {:click (on-click *cursor* state)}}))))))
 ```
 
-So `mutate!` is merely a small wrapper on top of `(dispatch! :states [cursor %])`.
-And you can even call `(mutate! cursor s)` to pass a cursor.
+So `mutate!` is merely a small wrapper on top of `(dispatch! :states [*cursor* %])`.
+And you can even call `(mutate! *cursor* s)` to pass a cursor.
 
 ```clojure
 (fn
   ([next-state] (dispatch! :states [this-cursor next-state]))
-  ([cursor next-state] (dispatch! :states [cursor next-state])))
+  ([*cursor* next-state] (dispatch! :states [*cursor* next-state])))
 ```
 
 So if the cursor is passed down from a parent component, then you can update parent states.
