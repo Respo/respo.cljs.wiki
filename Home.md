@@ -21,6 +21,7 @@ Inspired by React and Reagent.
 * [DOM Events](dom-events)
 * [Styles](styles)
 * [Virtual DOM](virtual-dom)
+* [Hiccup-style Syntax](hiccup-style)
 * [List Rendering](render-list)
 * [Component States](component-states)
 * [Hot Swapping](hot-swapping)

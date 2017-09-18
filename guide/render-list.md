@@ -10,6 +10,7 @@ To render a list, you need to know another way of calling element functions like
 ```
 
 This is how `div` works internally. Its second argument consists of key/value pairs in a list.
+For some reasons, it has to be a list. Vectors is invalid due to Hiccup syntax code.
 
 More specificly, it's common pattern to use `->>` to transform the list:
 
