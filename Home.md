@@ -6,11 +6,11 @@ Inspired by React and Reagent.
 [![Respo](https://img.shields.io/clojars/v/respo/respo.svg)](https://clojars.org/respo/respo)
 
 * [Home](http://respo.site)
-* [API](API)
-* [Demo](http://repo.respo.site/respo/)
-* [Examples](https://github.com/Respo/respo-examples)
+* [Beginner Guide](https://github.com/Respo/respo/wiki/Beginner-Guide)
 * [Minimal App](https://github.com/Respo/minimal-respo)
-* [Quick Start](https://github.com/mvc-works/respo/wiki/Quick-Start)
+* [Demo](http://repo.respo.site/respo/)
+* [API](API)
+* [Examples](https://github.com/Respo/respo-examples)
 
 ### Guide
 
