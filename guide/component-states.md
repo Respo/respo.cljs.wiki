@@ -32,8 +32,10 @@ A simple way to specify a sub-cursor is like this:
 which expands to:
 
 ```clojure
-(assoc (comp-demo (:sub-cursor states) p1 p2) :cursor :sub-cursor)
+(assoc (comp-demo (:sub-cursor states) p1 p2) :cursor (conj *cursor* :sub-cursor))
 ```
+
+where `*cursor*` was passed in from the macro `defcomp`.
 
 ### `mutate!`
 
@@ -100,8 +102,8 @@ And we can pass `*cursor*` explicitly to show how it works:
                    :on {:click (on-click *cursor* state)}}))))))
 ```
 
-So `mutate!` is merely a small wrapper on top of `(dispatch! :states [*cursor* %])`.
-And you can even call `(mutate! *cursor* s)` to pass a cursor.
+So `mutate!` is only a small wrapper based on `#(dispatch! :states [*cursor* %])`.
+And you can even call `(mutate! *cursor* s)` to pass a specific cursor.
 
 ```clojure
 (fn
