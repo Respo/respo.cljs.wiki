@@ -11,7 +11,7 @@ Namespace | Function
 `respo.comp.inspect` | [`comp-inspect`](comp-inspect)
 `respo.core` | [`create-comp`](create-comp) <br/> [`create-element`](create-element) <br/> [`render!`](render_) <br/> [`clear-cache!`](clear-cache_) <br/> [`realize-ssr!`](realize-ssr_)
 `respo.cursor` | [`mutate`](mutate)
-`respo.render.html` | [`make-html`](make-html) <br/> [`make-string`](make-string)
+`respo.render.html` | [`make-string`](make-string)
 
 ### Lower level APIs
 
