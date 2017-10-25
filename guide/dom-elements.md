@@ -45,7 +45,7 @@ Internally an element is stored with EDN like:
  :children children}
 ```
 
-Some of the frequently used elements are defined in `respo.alias`:
+Some of the frequently used elements are defined in `respo.macros`:
 
 ```clojure
 `(a body br button canvas code div footer

@@ -31,8 +31,7 @@ The full code looks like:
 
 ```clojure
 (ns respo.comp.space
-  (:require-macros [respo.macros :refer [defcomp div]])
-  (:require [respo.alias :refer [create-comp]]))
+  (:require [respo.macros :refer [defcomp div]]))
 
 (def style-space
   {:width "1px", :display "inline-block", :height "1px"})

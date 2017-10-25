@@ -26,19 +26,19 @@ If you define component like this:
 You may get a piece of data in ClojureScript:
 
 ```clojure
-#respo.alias.Element{:name :div,
-                     :coord nil,
-                     :attrs ([:class-name "demo"]),
-                     :style {:color "red"},
-                     :event {:click #object[Function "function (e,dispatch_BANG_){
-                                                        return null;
-                                                      }"]},
-                     :children [[0 #respo.alias.Element{:name :div,
-                                                        :coord nil,
-                                                        :attrs (),
-                                                        :style nil,
-                                                        :event (),
-                                                        :children []}]]}
+#respo.core.Element{:name :div,
+                    :coord nil,
+                    :attrs ([:class-name "demo"]),
+                    :style {:color "red"},
+                    :event {:click #object[Function "function (e,dispatch_BANG_){
+                                                       return null;
+                                                     }"]},
+                    :children [[0 #respo.core.Element{:name :div,
+                                                      :coord nil,
+                                                      :attrs (),
+                                                      :style nil,
+                                                      :event (),
+                                                      :children []}]]}
 ```
 
 You may have noticed that in `children` field it's a vector.
