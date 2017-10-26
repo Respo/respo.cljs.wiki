@@ -1,21 +1,18 @@
 
 ## Render list
 
-To render a list, you need to know another way of calling element functions like `div`:
+To render a list, you need use `respo.macros/list->` with children in `key/value` pairs:
 
 ```clojure
-(div {:style {}}
+(list-> :div {:style {}}
   [["a" (comp-text "this is A" nil)]
    ["b" (comp-text "this is B" nil)]])
 ```
 
-This is how `div` works internally. Its second argument consists of key/value pairs in a list.
-For some reasons, it has to be a list. Vectors is invalid due to Hiccup syntax code.
-
-More specificly, it's common pattern to use `->>` to transform the list:
+It's common pattern to use `->>` to transform the list:
 
 ```clojure
-(div
+(list-> :div
   {:class-name "task-list",
    :style style-list}
   (->>
