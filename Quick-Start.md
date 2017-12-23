@@ -64,7 +64,7 @@ DOM properties are divided into `style` `event` and attributes. Specify them in 
 ```clojure
 (input
   {:style {:color "grey"},
-   :on {:input (on-text-state *cursor*)}, ; a function for each event, will explain later
+   :on-input (on-text-state *cursor*), ; a function for each event, will explain later
    ; attributes
    {:placeholder "A name"})
 ```
@@ -109,7 +109,7 @@ A component can also be created with states.
 (defcomp comp-demo [states]
   (let [state (or (:data states) "")] ; setting initial state with `(or nil "")`
     (input {:value state
-            :on {:input (on-input state *cursor*)}}))
+            :on-input (on-input state *cursor*)}))
 ```
 
 `(mutate! s)` updates state of current component.
@@ -208,7 +208,7 @@ This function will be called with parameters of `event`(wrapped in `:original-ev
 (input
   {:value (:text task)
    :style style-input
-   :on {:input (on-text-change old-state)}})
+   :on-input (on-text-change old-state)})
 ```
 
 To handle a global action, call `dispatch!` with an action type and a parameter:
@@ -220,7 +220,7 @@ To handle a global action, call `dispatch!` with an action type and a parameter:
 
 (div
   {:style style-button,
-   :on {:click (handle-remove props)}}
+   :on-click (handle-remove props)}
   (<> span "Remove" nil))
 ```
 
@@ -239,7 +239,7 @@ Reusing components is easy. They are wrapped functions that return components:
   (input
     {:value (:text task)
      :style style-input
-     :on {:input (on-text-change props state)}})
+     :on-input (on-text-change props state)})
   (comp-space 8 nil)
   (div
     {:style style-time}

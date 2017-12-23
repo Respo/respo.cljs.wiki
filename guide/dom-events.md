@@ -8,7 +8,7 @@ Here is a simple demo handling `input` events:
   (fn [e dispatch!]
     (println (:value e))))
 
-(input {:on {:input (on-input)}})
+(input {:on-input (on-input)})
 ```
 
 `e` is a HashMap with several entries:
