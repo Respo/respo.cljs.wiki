@@ -9,6 +9,12 @@ To render a list, you need use `respo.macros/list->` with children in `key/value
    ["b" (comp-text "this is B" nil)]])
 ```
 
+If the tag is `:div`, you can omit that and just write:
+
+```clojure
+(list-> props children)
+```
+
 It's common pattern to use `->>` to transform the list:
 
 ```clojure
