@@ -18,11 +18,11 @@ Where `children` comes with keys since Respo always need keys(in keyword, string
 And an element created like:
 
 ```clojure
-(defn on-keydown [*cursor*] (fn [e dispatch! mutate!]))
+(defn on-keydown [%cursor] (fn [e dispatch! mutate!]))
 
 (input
   {:placeholder "Pick a name, and hit Enter"
-   :on-keydown (on-keydown *cursor*)
+   :on-keydown (on-keydown %cursor)
    :style {:line-height 2
            :width "100%"}})
 ```

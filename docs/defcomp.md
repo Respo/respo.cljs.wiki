@@ -8,7 +8,7 @@ By default, to create a component:
 (def comp-demo
   (create-comp :demo
     (fn [content]
-      (fn [*cursor*]
+      (fn [%cursor]
         (div
           {:class-name "demo-container"
            :style {:color :red}}
