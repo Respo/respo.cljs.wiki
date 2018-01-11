@@ -5,7 +5,7 @@ Here is a simple demo handling `input` events:
 
 ```clojure
 (defn on-input []
-  (fn [e dispatch!]
+  (fn [e dispatch! mutate!]
     (println (:value e))))
 
 (input {:on-input (on-input)})
@@ -36,3 +36,22 @@ The details:
 ```
 
 Events are bound directly on the elements for simplicity and consistency. And it stops propagation when event is triggered.
+
+
+### Macros
+
+There are to macros available [`action->`](action-_) and [`mutation->`](mutation-_) as short forms of binding events:
+
+```clojure
+(div {:on-click (action-> :action data)})
+(div {:on-click (mutation-> new-state)})
+```
+
+which will be expaneded as:
+
+```clojure
+(div {:on-click (fn [e d! m!] (d! :action data))})
+(div {:on-click (fn [e d! m!] (m! new-state))})
+```
+
+Inside the macros you can use `%e` for `event`, which is passed during click by Respo.
