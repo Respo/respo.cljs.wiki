@@ -23,7 +23,7 @@ It's possible to discover new features we have't noticed yet.
 Namespace | Function
 ---- | ----
 `respo.render.expand` | [`render-app`](render-app)
-`respo.util.format` | [`purify-element`](purify-element) <br/> [`mute-element`](mute-element)
+`respo.util.format` | [`purify-element`](purify-element) <br/> [`mute-element`](mute-element) <br/> [`path-data`](path-data)
 `respo.render.diff` | [`find-element-diffs`](find-element-diffs)
 `respo.render.patch` | [`apply-dom-changes`](apply-dom-changes)
 `respo.controller.client` | [`activate-instance!`](activate-instance_) <br/> [`patch-instance!`](patch-instance_)
