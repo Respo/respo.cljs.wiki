@@ -24,6 +24,23 @@ Namespace | Function
 ---- | ----
 `respo.render.expand` | [`render-app`](render-app)
 `respo.util.format` | [`purify-element`](purify-element) <br/> [`mute-element`](mute-element) <br/> [`path-data`](path-data)
+`respo.util.list` | [`map-val`](#map-val) <br/> [`map-with-idx`](#map-with-idx)
 `respo.render.diff` | [`find-element-diffs`](find-element-diffs)
 `respo.render.patch` | [`apply-dom-changes`](apply-dom-changes)
 `respo.controller.client` | [`activate-instance!`](activate-instance_) <br/> [`patch-instance!`](patch-instance_)
+
+### APIs
+
+##### map-val
+
+```clojure
+(respo.util.list/map-val inc {:a 1, :b 2})
+; ([:a 2] [:b 3])
+```
+
+##### map-with-idx
+
+```clojure
+(respo.util.list/map-with-idx identity [:a :b])
+; ([0 :a] [1 :b])
+```
