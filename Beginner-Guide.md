@@ -255,8 +255,8 @@ You may need a `shadow-cljs.edn` to configure the compiler:
 ```edn
 {:source-paths ["src"]
  :dependencies [[mvc-works/hsl "0.1.2"]
-                [respo/ui "0.1.9"]
-                [respo "0.5.0"]]
+                [respo/ui      "0.3.3"]
+                [respo         "0.8.15"]]
  :builds {:app {:output-dir "target/"
                 :asset-path "."
                 :target :browser
