@@ -255,13 +255,15 @@ You may need a `shadow-cljs.edn` to configure the compiler:
 ```edn
 {:source-paths ["src"]
  :dependencies [[mvc-works/hsl "0.1.2"]
-                [respo/ui      "0.3.3"]
-                [respo         "0.8.15"]]
+                [respo/ui      "0.3.4"]
+                [respo         "0.8.16"]]
  :builds {:app {:output-dir "target/"
                 :asset-path "."
                 :target :browser
                 :modules {:main {:entries [app.main]}}
-                :devtools {:after-load app.main/reload!}}}}
+                :devtools {:after-load app.main/reload!
+                           :http-root "target"
+                           :http-port 7000}}}}
 ```
 
 then you can compile it:
@@ -272,10 +274,6 @@ shadow-cljs watch app
 
 Find the more in https://github.com/Respo/minimal-respo
 
-Create an HTML with `<script src="main.js"></script>` in `target/` to run it.
-
-```bash
-http-server target/
-```
+Create an HTML with `<script src="main.js"></script>` in `target/` to run it. shadow-cljs would start an HTTP server on http://localhost:7000 .
 
 I will be on [Twitter](https://twitter.com/jiyinyiyong) if you need help.
