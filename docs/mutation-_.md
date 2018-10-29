@@ -1,5 +1,5 @@
 
-## `respo.macros/mutation->`
+## `respo.core/mutation->`
 
 `mutation->` is created for the purpose of reducing code size in mutating states:
 

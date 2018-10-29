@@ -32,7 +32,7 @@ The full code looks like:
 
 ```clojure
 (ns respo.comp.space
-  (:require [respo.macros :refer [defcomp div]]))
+  (:require [respo.core :refer [defcomp div]]))
 
 (def style-space
   {:width "1px", :display "inline-block", :height "1px"})
@@ -121,7 +121,7 @@ Component states are not saved locally with components, but as a tree inside the
 {:states {}}
 ```
 
-Use `respo.macros/cursor->` to specify a new branch of the state tree:
+Use `respo.core/cursor->` to specify a new branch of the state tree:
 
 ```clojure
 (cursor-> :demo comp-demo states)

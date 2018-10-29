@@ -1,5 +1,5 @@
 
-## `respo.macros/action->`
+## `respo.core/action->`
 
 `action->` is created for the purpose of reducing code size dispatching actions:
 

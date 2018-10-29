@@ -1,7 +1,7 @@
 
 ## Render list
 
-To render a list, you need use `respo.macros/list->` with children in `key/value` pairs:
+To render a list, you need use `respo.core/list->` with children in `key/value` pairs:
 
 ```clojure
 (list-> :div {:style {}}
