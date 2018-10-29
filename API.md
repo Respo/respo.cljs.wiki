@@ -6,10 +6,10 @@ Respo API
 
 Namespace | Function
 ---- | ----
-`respo.macros` | [`defcomp`](defcomp) <br/> [`div`](div) <br/> [`<>`](expand-tag) <br/> [`cursor->`](cursor-_) <br/> [`list->`](list-_) <br/> [`action->`](action-_) <br/> [`mutation->`](mutation-_)
+`respo.core` | [`defcomp`](defcomp) <br/> [`div`](div) <br/> [`<>`](expand-tag) <br/> [`cursor->`](cursor-_) <br/> `respo.core` | [`create-comp`](create-comp) <br/> [`create-element`](create-element) <br/> [`render!`](render_) <br/> [`clear-cache!`](clear-cache_) <br/> [`realize-ssr!`](realize-ssr_)
+[`list->`](list-_) <br/> [`action->`](action-_) <br/> [`mutation->`](mutation-_)
 `respo.comp.space` | [`comp-space` or `=<`](comp-space)
 `respo.comp.inspect` | [`comp-inspect`](comp-inspect)
-`respo.core` | [`create-comp`](create-comp) <br/> [`create-element`](create-element) <br/> [`render!`](render_) <br/> [`clear-cache!`](clear-cache_) <br/> [`realize-ssr!`](realize-ssr_)
 `respo.cursor` | [`mutate`](mutate)
 `respo.render.html` | [`make-string`](make-string)
 
