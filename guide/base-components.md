@@ -5,6 +5,7 @@ There are some base components for building apps built inside Respo:
 
 ```clojure
 respo.comp.space/comp-space
+respo.comp.space/=< ; which is an alias for `comp-space`
 respo.comp.inspect/comp-inspect
 ```
 
