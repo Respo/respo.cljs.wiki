@@ -4,7 +4,7 @@
 Add effects:
 
 ```clojure
-(defefect effect-a [a b] [a' b'] [action el]
+(defefect effect-a [a b] [action el *local]
   (case action
     :mount (println "mounted")
     :unmount (println "will unmount")
@@ -17,9 +17,10 @@ Add effects:
       (<> "DEMO"))])
 ```
 
-* `[a b]` are arguments, `[a' b']` are old arguments,
+* `[a b]` are arguments. they can also be old arguments during unmounting,
 * `action` can be `:mount` `:update` or `:unmount`,
 * `el` refers to root element of component.
+* `*local` is an atom on the component for tracking local data. Changes to `*local` will **NOT** trigger rerendering.
 
 Notice that to add effects into component, we need to use a vector.
 So it's also possible to add multiple effects here:
@@ -32,4 +33,3 @@ So it's also possible to add multiple effects here:
 
 Respo is different from React. You can not dispatch action during rendering, or inside effects.
 So there will be no access to `mutate!` or `dispatch!`, and should not have actions.
-

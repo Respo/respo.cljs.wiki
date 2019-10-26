@@ -1,6 +1,8 @@
 Respo is a virtual DOM library in ClojureScript
 ----
 
+> Docs' aligned to `0.11.1`.
+
 Inspired by React and Reagent.
 
 [![Respo](https://img.shields.io/clojars/v/respo/respo.svg)](https://clojars.org/respo/respo)
