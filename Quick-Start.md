@@ -172,6 +172,29 @@ Use Atoms here since they are the data sources that change over time:
 
 Note that you need to define `dispatch!` function by yourself.
 
+### Adding effects
+
+To define effects, use `defeffect`:
+
+```clojure
+(defeffect effect-a [x y] [x' y'] [action el]
+  (println "action" action el))
+```
+
+A vector is required to add effects into component:
+
+```clojure
+(defcomp comp-a [a b]
+  [(effect-a a b)
+   (div {})])
+```
+
+Effects will be called multiple during moumting, updating and unmounting with different `action` value.
+Users need to detect and insert effects by need.
+
+Effects can be shared across component, it's just a piece of data.
+Dispatching actions is not allowed inside effects, which is unlike React.
+
 ### Rerender on updates
 
 Better to render on page load and changes of data sources:
