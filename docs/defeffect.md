@@ -7,8 +7,9 @@ Add effects:
 (defefect effect-a [a b] [action el *local]
   (case action
     :mount (println "mounted")
-    :unmount (println "will unmount")
+    :before-update (println "before update")
     :update (println "updated")
+    :unmount (println "will unmount")
     (do)))
 
 (defcomp comp-a [x y z]
@@ -18,7 +19,7 @@ Add effects:
 ```
 
 * `[a b]` are arguments. they can also be old arguments during unmounting,
-* `action` can be `:mount` `:update` or `:unmount`,
+* `action` can be `:mount` `:before-update` `:update` or `:unmount`,
 * `el` refers to root element of component.
 * `*local` is an atom on the component for tracking local data. Changes to `*local` will **NOT** trigger rerendering.
 
