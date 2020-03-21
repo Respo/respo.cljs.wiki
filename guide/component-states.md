@@ -1,6 +1,4 @@
-
-Component States
-----
+## Component States
 
 Crossing components states updating is a little confusing in Respo.
 But I tried to make inner-component states updating to be easier:

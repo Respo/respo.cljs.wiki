@@ -1,4 +1,3 @@
-
 ## `comp-space`
 
 This is the component to add spaces.
@@ -21,4 +20,4 @@ The bad aspect is every `<div>` actually costs.
 And margin is still an alternative solution.
 
 > Notice, marge is more performant than an extra element.
-  Make you choice when you feel your app is slower.
+> Make you choice when you feel your app is slower.

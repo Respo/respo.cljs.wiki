@@ -1,4 +1,3 @@
-
 ## Why Respo?
 
 There are quite some alternatives actually: Reagent, Om, React.js , Deku, or Rum.

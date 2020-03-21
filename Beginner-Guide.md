@@ -1,9 +1,8 @@
-
 Want to explore by yourself?
 
-* Tiny App with a Macro https://github.com/Respo/tiny-app
-* Minimal App https://github.com/Respo/minimal-respo
-* Examples https://github.com/Respo/respo-examples
+- Tiny App with a Macro https://github.com/Respo/tiny-app
+- Minimal App https://github.com/Respo/minimal-respo
+- Examples https://github.com/Respo/respo-examples
 
 ### What is Respo?
 
@@ -13,9 +12,9 @@ Respo is a virtual DOM library like React, built with ClojureScript to embrace f
 
 Besides experiences on Web apps, you also need to know:
 
-* Clojure
-* ClojureScript http://clojurescript.org
-* shadow-cljs https://github.com/thheller/shadow-cljs
+- Clojure
+- ClojureScript http://clojurescript.org
+- shadow-cljs https://github.com/thheller/shadow-cljs
 
 ### Component definition
 
@@ -102,9 +101,9 @@ A component can also be created with states.
 `%cursor` is inserted with macro `defcomp` so no worries.
 
 ```clojure
-(defn on-input [old-state %cursor]
-  (fn [e dispatch! mutate!]
-    (mutate! (:value e)))) ; will mutate component state(saved in global store)
+(defn on-input [old-state cursor]
+  (fn [e dispatch!]
+    (dispatch! cursor (:value e)))) ; will mutate component state(saved in global store)
 
 (defcomp comp-demo [states]
   (let [state (or (:data states) "")] ; setting initial state with `(or nil "")`
@@ -112,7 +111,7 @@ A component can also be created with states.
             :on-input (on-input state %cursor)}))
 ```
 
-`(mutate! s)` updates state of current component.
+`(dispatch! cursor s)` updates state of current component.
 To update parents' states, use `(mutate! %cursor s)` with a right `%cursor`(advanced topic).
 
 Component states are not saved locally with components, but as a tree inside the store. Suppose store is:
@@ -121,28 +120,30 @@ Component states are not saved locally with components, but as a tree inside the
 {:states {}}
 ```
 
-Use `respo.core/cursor->` to specify a new branch of the state tree:
+Use `respo.core/>>` to specify a new branch of the state tree:
 
 ```clojure
-(cursor-> :demo comp-demo states)
+(comp-demo (>> states :demo))
 ```
 
 Then the state of `comp-demo` would be in global store:
 
 ```clojure
-{:states {:demo nil}}
+{:states {:cursor [], :data {}, :demo {:data {}}}}
 ```
 
 Actually it's still `{:states {}}`, but it's like we got `nil` when you look into `(:demo state)`.
 
-You also need `respo.cursor/mutate` to update state tree in the store:
+You need to handle states operation in the store since it's not build inside the library:
 
 ```clojure
 (defonce *store (atom {:states {}}))
 
-(defn updater [store op op-data op-id]
+(defn updater [store op op-data]
   (case op
-    :states (update store :states (mutate op-data))
+    :states
+      (let [[cursor new-state] op-data]
+        (assoc-in store (concat [:states] cursor [:data]) new-state))
     store))
 ```
 

@@ -1,4 +1,3 @@
-
 ## Hot swapping
 
 Hot swapping is done by the compiler. What you need to do is to call `respo.core/clear-cache!` before re-rendering happens:

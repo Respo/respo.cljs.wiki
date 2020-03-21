@@ -44,10 +44,10 @@ How to prepare that virtual DOM? You have to render that by yourself. Since Resp
 
 It can be divided into several steps:
 
-* call `(comp-container store)` to create component
-* call `(render-element component)` to render component to virtual DOM
-* call `(realize-ssr! target element dispatch!)` to reset `*global-element` we mentioned above
-* then call `render!` with `(render-app!)`
+- call `(comp-container store)` to create component
+- call `(render-element component)` to render component to virtual DOM
+- call `(realize-ssr! target element dispatch!)` to reset `*global-element` we mentioned above
+- then call `render!` with `(render-app!)`
 
 In `realize-ssr!` we also setup the event listener, and all listeners are finished registering after `render!` is called, i.e. DOM patching finished.
 

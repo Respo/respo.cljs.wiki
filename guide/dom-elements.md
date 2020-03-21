@@ -1,4 +1,3 @@
-
 ## DOM elements
 
 An element is defined with [`create-element`](create-element) like:

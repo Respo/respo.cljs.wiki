@@ -1,5 +1,6 @@
+## `respo.core/action->` (Removed)
 
-## `respo.core/action->`
+> Removed in `0.12.x`.
 
 `action->` is created for the purpose of reducing code size dispatching actions:
 

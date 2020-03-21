@@ -1,6 +1,4 @@
-
-`<>`
-----
+## `<>`
 
 This macro expands
 

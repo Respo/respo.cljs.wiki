@@ -1,4 +1,3 @@
-
 ## `realize-ssr!`
 
 This one is complicated. I wrote [a long post before trying to explain this new feature][progressive].

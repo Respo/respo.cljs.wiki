@@ -1,5 +1,6 @@
+## `cursor->` (Removed)
 
-## `cursor->`
+> Removed in `0.12.x`.
 
 Suppose you want to add a sub cursor called `k`, which is a keyword, number or string:
 

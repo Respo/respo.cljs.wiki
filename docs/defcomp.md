@@ -1,6 +1,4 @@
-
-`defcomp`
-----
+## `defcomp`
 
 By default, to create a component:
 

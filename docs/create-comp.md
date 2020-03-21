@@ -1,4 +1,3 @@
-
 ## `create-comp`
 
 This is the function to create components(and "comp" is short for "component" here).
@@ -29,19 +28,19 @@ A simple demo can be:
 
 Let's talk about the params.
 
-* `comp-name`
+- `comp-name`
 
 It's a component name in Keyword. It's mostly used during debugging.
 
-* `init-state`
+- `init-state`
 
 Pure function to create the initial state for a component.
 
-* `update-state`
+- `update-state`
 
 Pure function to update state. It's called with a helper function: `mutate!`.
 It can be called with arbitry numbers of arguments.
 
-* `render`
+- `render`
 
 You can see from the demo, it's a higher order function that returns a function that returns a piece of virtual DOM. You must keep this function as pure as possible to stay away from side effects.

@@ -1,4 +1,3 @@
-
 ## `render!`
 
 `render!` comes with side effects, it renders virtual to the mount pointer:
@@ -14,4 +13,3 @@
 
 Internally there's a mutable state tracking the DOM state.
 And the state `realize-ssr!` changes is this one.
-

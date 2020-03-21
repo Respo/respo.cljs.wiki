@@ -1,4 +1,3 @@
-
 ## `purify-element`
 
 This function flattens `:data-events` in the virtual DOM tree:

@@ -1,4 +1,3 @@
-
 ## Server rendering
 
 Virtual DOM can be rendered on a server.

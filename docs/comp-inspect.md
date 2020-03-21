@@ -1,4 +1,3 @@
-
 ## `comp-inspect`
 
 This component is similiar to `comp-text`, it shows data in string with styles.

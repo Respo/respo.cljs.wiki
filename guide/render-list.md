@@ -1,4 +1,3 @@
-
 ## Render list
 
 To render a list, you need use `respo.core/list->` with children in `key/value` pairs:

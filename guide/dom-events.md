@@ -1,4 +1,3 @@
-
 ## DOM events
 
 Here is a simple demo handling `input` events:
@@ -36,7 +35,6 @@ The details:
 ```
 
 Events are bound directly on the elements for simplicity and consistency. And it stops propagation when event is triggered.
-
 
 ### Macros
 

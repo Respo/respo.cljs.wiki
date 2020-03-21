@@ -1,5 +1,6 @@
+## `respo.core/mutation->` (Removed)
 
-## `respo.core/mutation->`
+> Removed in `0.12.x`.
 
 `mutation->` is created for the purpose of reducing code size in mutating states:
 
