@@ -261,39 +261,11 @@ Reusing components is easy. They are wrapped functions that return components:
        :style style-time})))
 ```
 
-### Compile and run
+### Others
 
-You may need `shadow-cljs.edn` to configure the compiler:
+Find working examples:
 
-```edn
-{
-  :source-paths ["src"]
-  :dependencies [
-    [mvc-works/hsl "0.1.2"]
-    [respo/ui "0.3.4"]
-    [respo "0.8.16"]
-  ]
-  :dev-http {7000 "target/"}
-  :builds {
-    :app {
-      :output-dir "target/", :asset-path ".", :target :browser
-      :modules {
-        :main {:init-fn app.main/main!}
-      }
-      :devtools {:after-load app.main/reload!}
-    }
-  }
-}
-```
+* Minimal app https://github.com/Respo/minimal-respo
+* Wanderlist https://github.com/Memkits/wanderlist
 
-then you can compile it:
-
-```bash
-shadow-cljs watch app
-```
-
-Find the more in https://github.com/Respo/minimal-respo
-
-Create an HTML with `<script src="main.js"></script>` in `target/` to run it. shadow-cljs would start an HTTP server on http://localhost:7000 .
-
-I will be on [Twitter](https://twitter.com/jiyinyiyong) if you need help.
+Find me on [Twitter](https://twitter.com/jiyinyiyong) if you got interested.
