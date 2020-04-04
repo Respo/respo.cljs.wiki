@@ -4,13 +4,12 @@ By default, to create a component:
 
 ```clojure
 (def comp-demo
-  (create-comp :demo
+  (respo.core/create-comp :demo
     (fn [content]
-      (fn [%cursor]
-        (div
-          {:class-name "demo-container"
-           :style {:color :red}}
-          (comp-text content nil))))))
+      (div
+        {:class-name "demo-container"
+         :style {:color :red}}
+        (comp-text content nil)))))
 ```
 
 With `defcomp` it's much shorter:

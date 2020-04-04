@@ -1,8 +1,8 @@
 Want to explore by yourself?
 
-- Tiny App with a Macro https://github.com/Respo/tiny-app
 - Minimal App https://github.com/Respo/minimal-respo
 - Examples https://github.com/Respo/respo-examples
+- Complicated editor in Respo https://github.com/Cirru/calcit-editor
 
 ### What is Respo?
 
@@ -46,10 +46,9 @@ Internally, `defcomp` will expand the expression to:
 
 ```clojure
 (def comp-space
-  (create-comp :space
+  (respo.core/create-comp :space
     (fn [w h]
-      (fn [%cursor]
-        (div {:style (compute w h)})))))
+      (div {:style (compute w h)}))))
 ```
 
 So `comp-space` is a function:
@@ -58,12 +57,12 @@ So `comp-space` is a function:
 (comp-space nil 16)
 ```
 
-DOM properties are divided into `style` `event` and attributes. Specify them in HashMaps or nothing:
+DOM properties are divided into `style` `on`(events) and attributes. Specify them in HashMaps or nothing:
 
 ```clojure
 (input
   {:style {:color "grey"},
-   :on-input (on-text-state %cursor), ; a function for each event, will explain later
+   :on-input (on-text-statecursor), ; a function for each event, will explain later
    ; attributes
    {:placeholder "A name"})
 ```
@@ -97,24 +96,22 @@ Being a multiple arity macro, it also supports:
 
 ### States
 
-A component can also be created with states.
-`%cursor` is inserted with macro `defcomp` so no worries.
+A component can also be created with states, it also need a `cursor` for updating states:
 
 ```clojure
-(defn on-input [old-state cursor]
-  (fn [e dispatch!]
-    (dispatch! cursor (:value e)))) ; will mutate component state(saved in global store)
-
 (defcomp comp-demo [states]
-  (let [state (or (:data states) "")] ; setting initial state with `(or nil "")`
-    (input {:value state
-            :on-input (on-input state %cursor)}))
+  (let [cursor (:cursor states) ; passing togather with states
+        state (or (:data states) {:text ""})] ; setting initial state with `(or nil "")`
+    (input {:value (:text state)
+            :on-input (fn [e dispatch!]
+                          ; will update component state(saved in global store)
+                          (dispatch! cursor (assoc state :text (:value e)))})))
 ```
 
-`(dispatch! cursor s)` updates state of current component.
-To update parents' states, use `(mutate! %cursor s)` with a right `%cursor`(advanced topic).
+`(dispatch! cursor new-state)` updates state of current component.
+Internally it's transformed into `(dispatch! :states [cursor new-state])` which can be handled in `updater` function.
 
-Component states are not saved locally with components, but as a tree inside the store. Suppose store is:
+Component states are not saved inside components, but as a tree in the store. Suppose store is:
 
 ```clojure
 {:states {}}
@@ -134,20 +131,16 @@ Then the state of `comp-demo` would be in global store:
 
 Actually it's still `{:states {}}`, but it's like we got `nil` when you look into `(:demo state)`.
 
-You need to handle states operation in the store since it's not build inside the library:
+You need to handle states operation in the store with function `respo.cursor/update-states`:
 
 ```clojure
 (defonce *store (atom {:states {}}))
 
 (defn updater [store op op-data]
   (case op
-    :states
-      (let [[cursor new-state] op-data]
-        (assoc-in store (concat [:states] cursor [:data]) new-state))
+    :states (update-states store op-data)
     store))
 ```
-
-The `op-data` in the example means "path" or "branch".
 
 ### Render to the DOM
 
@@ -172,6 +165,30 @@ Use Atoms here since they are the data sources that change over time:
 ```
 
 Note that you need to define `dispatch!` function by yourself.
+
+
+### Adding effects
+
+To define effects, use `defeffect`:
+
+```clojure
+(defeffect effect-a [x y] [action el *local at-place?]
+  (println "action" action el))
+```
+
+A vector is required to add effects into component:
+
+```clojure
+(defcomp comp-a [a b]
+  [(effect-a a b)
+   (div {})])
+```
+
+Effects will be called multiple during moumting, updating and unmounting with different `action` value.
+Users need to detect and insert effects by need.
+
+Effects can be shared across component, it's just a piece of data.
+Dispatching actions is not allowed inside effects, which is unlike React.
 
 ### Rerender on updates
 
@@ -198,31 +215,25 @@ Caching is a mechanism to speed up virtual DOM rendering. It's invalidated after
 
 ### Handling events
 
-To make state update, you need to pass a function to `:input` field in `:on`.
-This function will be called with parameters of `event`(wrapped in `:original-event` of `e`), `dispatch!`(function we defined before), `mutate!`. `mutate!` changes a component state:
+To make state update, you need to pass a function to `:on-input` field.
+This function will be called with parameters of `event`(wrapped in `:original-event` of `e`), `dispatch!`(function we defined before). And you also need a cursor:
 
 ```clojure
-(defn on-text-change [old-state]
-  (fn [e dispatch! mutate!]
-    (mutate! (:value e))))
-
 (input
   {:value (:text task)
    :style style-input
-   :on-input (on-text-change old-state)})
+   :on-input (fn [e dispatch!]
+                 (dispatch! cursor (:value e)))})
 ```
 
 To handle a global action, call `dispatch!` with an action type and a parameter:
 
 ```clojure
-(defn handle-remove [props]
-  (fn [e dispatch! mutate!]
-    (dispatch! :remove (:id (:task props)))))
-
 (div
   {:style style-button,
-   :on-click (handle-remove props)}
-  (<> span "Remove" nil))
+   :on-click (fn [e dispatch!]
+                 (dispatch! :remove (:id (:task props))))}
+  (<> "Remove"))
 ```
 
 `dispatch!` will cause a change in `*store`. Also note previously `:on` was `:event`.
@@ -236,12 +247,12 @@ Reusing components is easy. They are wrapped functions that return components:
   {:style style-task}
   (comp-debug task {:left "160px"})
   (button {:style (style-done (:done task))})
-  (comp-space 8 nil)
+  (=< 8 nil)
   (input
     {:value (:text task)
      :style style-input
      :on-input (on-text-change props state)})
-  (comp-space 8 nil)
+  (=< 8 nil)
   (div
     {:style style-time}
     (span
@@ -251,20 +262,27 @@ Reusing components is easy. They are wrapped functions that return components:
 
 ### Compile and run
 
-You may need a `shadow-cljs.edn` to configure the compiler:
+You may need `shadow-cljs.edn` to configure the compiler:
 
 ```edn
-{:source-paths ["src"]
- :dependencies [[mvc-works/hsl "0.1.2"]
-                [respo/ui      "0.3.4"]
-                [respo         "0.8.16"]]
- :builds {:app {:output-dir "target/"
-                :asset-path "."
-                :target :browser
-                :modules {:main {:entries [app.main]}}
-                :devtools {:after-load app.main/reload!
-                           :http-root "target"
-                           :http-port 7000}}}}
+{
+  :source-paths ["src"]
+  :dependencies [
+    [mvc-works/hsl "0.1.2"]
+    [respo/ui "0.3.4"]
+    [respo "0.8.16"]
+  ]
+  :dev-http {7000 "target/"}
+  :builds {
+    :app {
+      :output-dir "target/", :asset-path ".", :target :browser
+      :modules {
+        :main {:init-fn app.main/main!}
+      }
+      :devtools {:after-load app.main/reload!}
+    }
+  }
+}
 ```
 
 then you can compile it:

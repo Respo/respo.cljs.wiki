@@ -33,4 +33,4 @@ So it's also possible to add multiple effects here:
 ```
 
 Respo is different from React. You can not dispatch action during rendering, or inside effects.
-So there will be no access to `mutate!` or `dispatch!`, and should not have actions.
+So there will be no access to `dispatch!`, and should not have actions.

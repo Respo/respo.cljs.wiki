@@ -17,8 +17,8 @@ If you define component like this:
 ```clojure
 (div
   {:style {:color "red"}
-   :attrs {:class-name "demo"}
-   :on-click (fn [e dispatch! mutate!])}
+   :class-name "demo"
+   :on-click (fn [e dispatch!])}
   (div {}))
 ```
 

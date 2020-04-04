@@ -1,112 +1,125 @@
 ## Component States
 
-Crossing components states updating is a little confusing in Respo.
-But I tried to make inner-component states updating to be easier:
+Unlike React, states in Respo is maintained manually for stablility during hot code swapping.
+At first, states is a HashMap inside the store:
 
 ```clojure
-(defn on-click [state]
-  (fn [e dispatch! mutate!]
-    (mutate! (update state :count inc))))
+(defonce *store {:states {}})
 ```
 
-The `mutate!` function above just updates component state.
-
-### `cursor->`
-
-`states` is stored globally in `store`:
+By design, if states is added, you would a tree:
 
 ```clojure
-(defonce store (atom {:states {}}))
+{
+  :states {
+    :data {}
+    :todolist {
+      :data {:input "xyz..."}
+      "task-1-id" {:data {:draft "xxx..."}}
+      "task-2-id" {:data {:draft "yyy..."}}
+      "task-2-id" {:data {:draft "zzz.."}}
+    }
+  }
+}
 ```
 
-It's represented in tree, I call the paths to each node "cursors".
-And by getting a cursor, you may know where to update the states.
-A simple way to specify a sub-cursor is like this:
+`:data` is a special field for holding state of each component.
+It has to be a tree since Virtual DOM is a tree.
+You also notice that its structure is simpler than a DOM tree, it only contains states.
 
-```bash
-(cursor-> :sub-cursor comp-demo states p1 p2)
-```
+`respo.core/>>` is the "picking branch" function. It also maintains a `:cursor` field.
 
-which expands to:
+When you call `(>> states :todolist)`, you get new `states` variable for a child component:
 
 ```clojure
-(assoc (comp-demo (:sub-cursor states) p1 p2) :cursor (conj %cursor :sub-cursor))
+{
+  :cursor [:todolist] ; generated cursor, nil at top level
+  :data {:input "xyz..."} ; state at current level
+
+  "task-1-id" {:data {:draft "xxx..."}} ; states for children
+  "task-2-id" {:data {:draft "yyy..."}}
+  "task-2-id" {:data {:draft "zzz.."}}
+}
 ```
 
-where `%cursor` was passed in from the macro `defcomp`.
-
-### `mutate!`
-
-Currently when you write:
+Then you call `(>> states "task-1-id")` and you get new `states` for child "task-1":
 
 ```clojure
-(def initial-state {:count 1})
-
-(defn on-click [state]
-  (fn [e dispatch! mutate!]
-    (mutate! (update state :count inc))))
-
-(defcomp comp-demo [states]
-  (let [state (or (:data states) initial-state)])
-  (div {}
-    (<> div (str (:count 1)) nil)
-    (=< 8 0)
-    (button {:inner-text "inc"
-             :on-click (on-click state)})))
+{:cursor [:todolist "task-1-id"] ; generated cursor
+ :data {:draft "xxx..."} ; state of task-1
 ```
 
-after macros expanded it becomes:
+For state inside each component, it's `nil` at first.
+You want to have an initial state, use `or` to provide one.
 
 ```clojure
-(def initial-state {:count 1})
-
-(defn on-click [state]
-  (fn [e dispatch! mutate!]
-    (mutate! (update state :count inc))))
-
-(def comp-demo
-  (create-comp
-    (fn [states]
-      (fn [%cursor]
-        (let [state (or (:data states) initial-state)])
-        (create-element :div {}
-          (div {:inner-text (str (:count 1)), :style nil})
-          (comp-space 8 0)
-          (button {:inner-text "inc"
-                   :on-click (on-click state)}))))))
+(defcomp comp-task [states]
+  (let [cursor (:cursor states)
+        state (or (:data states) {:draft "empty"})]
+    (div {})))
 ```
 
-It looks tedious but you can see `%cursor` in the code.
-And we can pass `%cursor` explicitly to show how it works:
+By accessing `(:data states)`, you get `nil`, so `{:draft "empty"}` is used.
+After there's data in states, you get data that was set.
+
+Then you want to update component s:tate
 
 ```clojure
-
-(def initial-state {:count 1})
-
-(defn on-click [%cursor state]
-  (fn [e dispatch! mutate!]
-    ; (mutate! (update state :count inc))
-    (dispatch! :states [%cursor (update state :count inc)])))
-
-(def comp-demo
-  (create-comp
-    (fn [states]
-      (fn [%cursor]
-        (let [state (or (:data states) initial-state)])
-        (create-element :div {}
-          (div {:inner-text (str (:count 1)), :style nil})
-          (comp-space 8 0)
-          (button {:inner-text "inc"
-                   :on-click (on-click %cursor state)}))))))
+(defcomp comp-task [states]
+  (let [cursor (:cursor states)
+        state (or (:data states) {:draft "empty"})]
+    (div {:on-click (fn [e dispatch!]
+                        (dispatch! cursor (assoc state :draft "New state")))})))
 ```
 
-So `mutate!` is only a small wrapper based on `#(dispatch! :states [%cursor %])`.
-And you can even call `(mutate! %cursor s)` to pass a specific cursor.
+So `(dispatch! cursor state)` sends the new state.
+
+The last step to to update global states with `respo.cursor/update-states`.
+Internally `(dispatch! cursor op-data)` will be transformed to `(dispatch! :states [cursor op-data])`.
+And then in `updater` you add:
 
 ```clojure
-(fn
-  ([next-state] (dispatch! :states [this-cursor next-state]))
-  ([%cursor next-state] (dispatch! :states [%cursor next-state])))
+(case op
+  :states (update-states store op-data)) ; where op-data is [cursor new-state]
+  ; other actions
+  (do store)
 ```
 
-So if the cursor is passed down from a parent component, then you can update parent states.
+----
+
+Let's wrap it. First we have empty states inside store:
+
+```clojure
+{:states {}}
+```
+
+And it is passed to `(comp-todolist (>> states :todolist) data)`,
+and then passed to `(comp-task (>> states (:id task)) task)`.
+
+In `comp-todolist`, `(:data states)` provides component state, `(:cursor states)` provides its cursor.
+Call `(dispatch! cursor {:input "New draft"})` and global store will become:
+
+```clojure
+{
+  :states {
+    :todolist {
+      :data {:input "New draft"}
+    }
+  }
+}
+```
+
+In `comp-task` of "task-1", you also get `state` and `cursor`, so call `(dispatch! cursor {:draft "New text"})` you will get:
+
+```clojure
+{
+  :states {
+    :todolist {
+      :data {:input "New draft"}
+      "task-1-id" {:data {:draft "New text"}}
+    }
+  }
+}
+```
+
+And that's how Respo states is maintained.
