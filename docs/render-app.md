@@ -9,7 +9,7 @@ This function renders virtual DOM markups into virtual DOM data:
 `old-element` is a caches of the old virtual DOM.
 It can help speed up rendering since arguments and results are cached.
 
-Each component comes with a `render` function defined with `respo.core/create-comp`.
+Each component comes with a `render` function defined with `defcomp`.
 So those `render` functions needs to be rendered with `render-app`.
 
 it's usually used inside Respo.

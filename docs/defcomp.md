@@ -1,27 +1,23 @@
 ## `defcomp`
 
-By default, to create a component:
-
-```clojure
-(def comp-demo
-  (respo.core/create-comp :demo
-    (fn [content]
-      (div
-        {:class-name "demo-container"
-         :style {:color :red}}
-        (comp-text content nil)))))
-```
-
-With `defcomp` it's much shorter:
-
 ```clojure
 (defcomp comp-demo [content]
   (div
     {:class-name "demo-container"
      :style {:color :red}}
-    (comp-text content nil)))
+    (<> content)))
 ```
 
-`defcomp` is a Macro:
+`defcomp` is a Macro(https://github.com/Respo/respo/blob/master/macros/respo/core.clj) transforming code to:
 
-https://github.com/Respo/respo/blob/master/polyfill/respo/macros.cljc
+```clojure
+(defn comp-comp [content]
+  (merge respo.schema/component
+    {:args (list content),
+     :name :comp-name,
+     :render (fn [content]
+                 (div
+                   {:class-name "demo-container"
+                    :style {:color :red}}
+                   (<> content)))})))
+```

@@ -45,10 +45,11 @@ The full code looks like:
 Internally, `defcomp` will expand the expression to:
 
 ```clojure
-(def comp-space
-  (respo.core/create-comp :space
-    (fn [w h]
-      (div {:style (compute w h)}))))
+(defn comp-space [w h]
+  (merge respo.schema/component
+    {:args (list w h) ,
+     :name :comp-space,
+     :render (fn [w h] (div {:style (compute w h)}))}))
 ```
 
 So `comp-space` is a function:
