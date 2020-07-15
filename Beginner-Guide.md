@@ -173,7 +173,7 @@ Note that you need to define `dispatch!` function by yourself.
 To define effects, use `defeffect`:
 
 ```clojure
-(defeffect effect-a [x y] [action el *local at-place?]
+(defeffect effect-a [x y] [action el at-place?]
   (println "action" action el))
 ```
 
