@@ -9,7 +9,7 @@
 |                      | [`<>`](expand-tag)                 |
 |                      | [`defeffect`](defeffect)           |
 |                      | [`defplugin`](defplugin)           |
-| `respo.core`         | [`create-element`](create-element) |
+|                      | [`create-element`](create-element) |
 |                      | [`render!`](render_)               |
 |                      | [`clear-cache!`](clear-cache_)     |
 |                      | [`realize-ssr!`](realize-ssr_)     |

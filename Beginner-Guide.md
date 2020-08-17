@@ -167,7 +167,6 @@ Use Atoms here since they are the data sources that change over time:
 
 Note that you need to define `dispatch!` function by yourself.
 
-
 ### Adding effects
 
 To define effects, use `defeffect`:
@@ -261,11 +260,36 @@ Reusing components is easy. They are wrapped functions that return components:
        :style style-time})))
 ```
 
+### Hooks plugin
+
+Sometimes you need plugins like React hooks for reusing UI with states that can be operated from outside, you can create a plugin:
+
+```clojure
+(defplugin use-counter [states options]
+  (let [state (or (:data states) {:value 0})
+        cursor (:cursor states)])
+  {:ui (div {} (<> (:value state)))
+   :add (fn [d!]
+          (d! cursor (update state :value inc)))})
+```
+
+Then it can be used like:
+
+```clojure
+(let [counter (use-counter (>> states :counter))])
+
+(:ui counter) ; virtual DOM
+
+((:add counter) d!) ; operation
+```
+
+It's okey if you define a plugin with only a plain function, since it's mostly is a function. `defplugin` is suggested since this macro provides extra caching mechanism and you might get improvements in performance. Internally it's caching with [momof](https://github.com/Cumulo/memof).
+
 ### Others
 
 Find working examples:
 
-* Minimal app https://github.com/Respo/minimal-respo
-* Wanderlist https://github.com/Memkits/wanderlist
+- Minimal app https://github.com/Respo/minimal-respo
+- Wanderlist https://github.com/Memkits/wanderlist
 
 Find me on [Twitter](https://twitter.com/jiyinyiyong) if you got interested.
